@@ -1,0 +1,1761 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>클로드 코드 시작 가이드 · GNSM 임직원 전용</title>
+<meta name="description" content="GNSM 임직원을 위한 Claude Code 설치 및 첫 사용법 안내 가이드">
+<meta name="author" content="케빈샘AI코딩학원">
+<link rel="icon" type="image/png" href="favicon.png">
+<meta property="og:title" content="클로드 코드 시작 가이드 · GNSM 임직원 전용">
+<meta property="og:description" content="AI 셰프를 여러분의 컴퓨터에 모셔오기 위한 친절한 준비 안내서">
+<meta property="og:type" content="article">
+<link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Gowun+Dodum&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0a0a0a;
+    --ink-soft: #333;
+    --ink-mute: #666;
+    --paper: #ffffff;
+    --paper-warm: #fafaf7;
+    --line: #e5e5e0;
+    --line-soft: #eeeee8;
+    --data-blue: #1e40af;
+    --data-blue-soft: #dbeafe;
+    --data-blue-bg: #eff6ff;
+    --accent-warm: #b45309;
+    --accent-warm-bg: #fef3c7;
+    --success: #166534;
+    --success-bg: #dcfce7;
+    --danger: #991b1b;
+    --danger-bg: #fee2e2;
+  }
+
+  * { box-sizing: border-box; }
+
+  @page {
+    size: A4;
+    margin: 0;
+  }
+
+  body {
+    font-family: 'Gowun Dodum', sans-serif;
+    background: #e8e8e3;
+    color: var(--ink);
+    line-height: 1.75;
+    margin: 0;
+    padding: 0;
+    font-size: 14px;
+  }
+
+  .page {
+    width: 210mm;
+    min-height: 297mm;
+    margin: 0 auto;
+    background: var(--paper);
+    padding: 22mm 20mm 28mm;
+    box-sizing: border-box;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04), 0 8px 24px rgba(0,0,0,0.06);
+    border: 1px solid var(--line);
+    break-before: page;
+    page-break-before: always;
+    position: relative;
+  }
+
+  .page:first-of-type {
+    break-before: auto;
+    page-break-before: avoid;
+  }
+
+  /* 화면에서는 페이지 사이 간격 표시, 인쇄/PDF에서는 제거 */
+  @media screen {
+    .page {
+      margin: 20px auto;
+    }
+  }
+  @media print {
+    body { background: white; }
+    .page { 
+      box-shadow: none; 
+      border: none;
+      margin: 0;
+    }
+  }
+
+  /* 챕터 헤더는 절대 페이지 끝에서 잘리지 않게 */
+  .chapter-mark, h1.chapter-title, .chapter-sub {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  
+  /* 각 단계와 박스도 가능하면 페이지 중간에 걸치지 않게 */
+  .step, .chef-intro, .check-ok, .caution, .danger, .illust, .code-block, .compare-table, .faq-item {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  /* ===== 표지 ===== */
+  .cover {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 28mm 22mm;
+    background:
+      radial-gradient(ellipse at top right, #f0ecdf 0%, transparent 60%),
+      var(--paper);
+  }
+
+  .cover-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--ink-mute);
+    text-transform: uppercase;
+  }
+  .cover-logo {
+    height: 36px;
+  }
+  .cover-body {
+    margin-top: 80px;
+  }
+  .cover-eyebrow {
+    font-family: 'Gowun Batang', serif;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--data-blue);
+    font-weight: 700;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .cover-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 54px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+    margin: 0 0 28px;
+  }
+  .cover-title .accent {
+    color: var(--data-blue);
+  }
+  .cover-sub {
+    font-family: 'Gowun Batang', serif;
+    font-size: 18px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+    margin-bottom: 40px;
+    font-style: italic;
+  }
+  .cover-meta {
+    display: inline-block;
+    padding: 14px 22px;
+    background: var(--data-blue-bg);
+    border-left: 3px solid var(--data-blue);
+    font-size: 14px;
+    color: var(--data-blue);
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+  }
+  .cover-footer {
+    border-top: 2px solid var(--ink);
+    padding-top: 16px;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    color: var(--ink-mute);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* ===== 챕터 헤더 ===== */
+  .chapter-mark {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    border-bottom: 2px solid var(--ink);
+    padding-bottom: 14px;
+    margin-bottom: 6px;
+  }
+  .chapter-number {
+    font-family: 'Gowun Batang', serif;
+    font-size: 12px;
+    letter-spacing: 0.15em;
+    color: var(--data-blue);
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+  .chapter-kind {
+    font-size: 11px;
+    color: var(--ink-mute);
+    letter-spacing: 0.08em;
+  }
+  h1.chapter-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 26px;
+    font-weight: 700;
+    margin: 10px 0 4px;
+    color: var(--ink);
+    letter-spacing: -0.01em;
+  }
+  .chapter-sub {
+    font-family: 'Gowun Batang', serif;
+    font-size: 14px;
+    color: var(--ink-mute);
+    font-style: italic;
+    margin-bottom: 28px;
+  }
+
+  /* ===== 선생님 인트로 박스 ===== */
+  .chef-intro {
+    background: var(--paper-warm);
+    border-left: 3px solid var(--accent-warm);
+    padding: 16px 20px;
+    margin: 20px 0 28px;
+    font-size: 14px;
+    line-height: 1.85;
+  }
+  .chef-intro::before {
+    content: "👩‍🍳 요리 선생님 한마디";
+    display: block;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-warm);
+    letter-spacing: 0.08em;
+    margin-bottom: 6px;
+  }
+
+  /* ===== 단계 블록 ===== */
+  .step {
+    margin: 24px 0;
+    padding-left: 44px;
+    position: relative;
+  }
+  .step-num {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--data-blue);
+    color: white;
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .step h2 {
+    font-family: 'Gowun Batang', serif;
+    font-size: 18px;
+    font-weight: 700;
+    margin: 2px 0 10px;
+    color: var(--ink);
+  }
+  .step p { margin: 0 0 12px; color: var(--ink-soft); font-size: 14px; }
+
+  /* ===== SVG 일러스트 프레임 ===== */
+  .illust {
+    margin: 16px 0;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--paper-warm);
+    padding: 18px;
+    text-align: center;
+  }
+  .illust-caption {
+    font-size: 11px;
+    color: var(--ink-mute);
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  /* ===== 코드 박스 ===== */
+  .code-block {
+    background: #0a0a0a;
+    color: #e5e5e0;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12.5px;
+    padding: 14px 18px;
+    border-radius: 4px;
+    margin: 14px 0;
+    overflow-x: auto;
+    line-height: 1.7;
+  }
+  .code-block .prompt { color: #71717a; }
+  .code-block .cmd { color: #60a5fa; }
+  .code-block .comment { color: #6b7280; font-style: italic; }
+  .code-block .output { color: #a3e635; }
+  .code-block .warn { color: #fbbf24; }
+
+  .inline-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.92em;
+    background: var(--data-blue-bg);
+    color: var(--data-blue);
+    padding: 1px 6px;
+    border-radius: 3px;
+    border: 1px solid var(--data-blue-soft);
+  }
+
+  /* ===== 알림 박스들 ===== */
+  .check-ok {
+    background: var(--success-bg);
+    border-left: 3px solid var(--success);
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .check-ok::before {
+    content: "✓ 여기까지 잘 오셨다면";
+    display: block;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--success);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .caution {
+    background: var(--accent-warm-bg);
+    border-left: 3px solid var(--accent-warm);
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .caution::before {
+    content: "⚠ 잠깐, 이건 알고 가세요";
+    display: block;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--accent-warm);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  .danger {
+    background: var(--danger-bg);
+    border-left: 3px solid var(--danger);
+    padding: 12px 16px;
+    margin: 16px 0;
+    font-size: 13px;
+  }
+  .danger::before {
+    content: "🔥 꼭 알아두세요 (중요!)";
+    display: block;
+    font-family: 'Gowun Batang', serif;
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--danger);
+    margin-bottom: 4px;
+    letter-spacing: 0.05em;
+  }
+
+  /* ===== 페이지 푸터 ===== */
+  /* 페이지를 flex 컨테이너로 만들어 푸터를 맨 아래 붙이기 */
+  .page {
+    display: flex;
+    flex-direction: column;
+  }
+  .page > *:not(.page-footer) {
+    flex-shrink: 0;
+  }
+  .page-footer {
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: var(--ink-mute);
+    letter-spacing: 0.05em;
+  }
+
+  strong { color: var(--ink); font-weight: 700; }
+
+  /* ===== 여는 말 페이지 ===== */
+  .welcome-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 8px;
+    letter-spacing: -0.01em;
+  }
+  .welcome-lead {
+    font-family: 'Gowun Batang', serif;
+    font-size: 16px;
+    color: var(--ink-mute);
+    font-style: italic;
+    margin-bottom: 32px;
+  }
+  .welcome-body p {
+    font-size: 15px;
+    line-height: 1.9;
+    color: var(--ink-soft);
+    margin-bottom: 16px;
+  }
+
+  /* ===== 목차 / 체크리스트 ===== */
+  .toc {
+    margin-top: 28px;
+    padding: 20px 24px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .toc-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--data-blue);
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .toc ol {
+    margin: 0;
+    padding-left: 0;
+    list-style: none;
+    counter-reset: toc;
+  }
+  .toc li {
+    counter-increment: toc;
+    padding: 6px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13.5px;
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    color: var(--ink-soft);
+  }
+  .toc li::before {
+    content: counter(toc, decimal-leading-zero);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: var(--data-blue);
+    margin-right: 12px;
+    font-weight: 600;
+  }
+  .toc li .toc-part {
+    font-family: 'Gowun Batang', serif;
+    flex: 1;
+  }
+  .toc li .toc-meta {
+    font-size: 11px;
+    color: var(--ink-mute);
+    font-style: italic;
+  }
+
+  /* 비교표 */
+  .compare-table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 20px 0;
+    font-size: 13px;
+  }
+  .compare-table th {
+    background: var(--data-blue-bg);
+    color: var(--data-blue);
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    padding: 12px 14px;
+    text-align: left;
+    border-bottom: 2px solid var(--data-blue);
+    font-size: 13px;
+  }
+  .compare-table td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+    color: var(--ink-soft);
+    line-height: 1.65;
+  }
+  .compare-table tr:last-child td { border-bottom: none; }
+  .compare-table td:first-child {
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    color: var(--ink);
+    width: 25%;
+  }
+
+  /* 트러블슈팅 FAQ */
+  .faq-item {
+    margin: 20px 0;
+    padding: 16px 20px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    border-radius: 4px;
+  }
+  .faq-q {
+    font-family: 'Gowun Batang', serif;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .faq-q::before {
+    content: "Q";
+    font-family: 'Gowun Batang', serif;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--danger);
+    color: white;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .faq-a {
+    font-size: 13.5px;
+    color: var(--ink-soft);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    line-height: 1.75;
+  }
+  .faq-a::before {
+    content: "A";
+    font-family: 'Gowun Batang', serif;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: var(--data-blue);
+    color: white;
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+  .faq-a-body { flex: 1; }
+
+  /* 체크리스트 */
+  .checklist {
+    margin: 20px 0;
+    padding: 0;
+    list-style: none;
+  }
+  .checklist li {
+    padding: 10px 0 10px 36px;
+    border-bottom: 1px dashed var(--line);
+    position: relative;
+    font-size: 14px;
+    color: var(--ink-soft);
+    line-height: 1.6;
+  }
+  .checklist li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 12px;
+    width: 20px;
+    height: 20px;
+    border: 2px solid var(--data-blue);
+    border-radius: 3px;
+    background: var(--paper);
+  }
+
+  /* 닫는말 */
+  .closing-hero {
+    text-align: center;
+    padding: 60px 20px;
+  }
+  .closing-title {
+    font-family: 'Gowun Batang', serif;
+    font-size: 34px;
+    font-weight: 700;
+    color: var(--ink);
+    line-height: 1.4;
+    margin-bottom: 24px;
+  }
+  .closing-title .accent { color: var(--data-blue); }
+  .closing-sub {
+    font-family: 'Gowun Batang', serif;
+    font-size: 15px;
+    color: var(--ink-mute);
+    font-style: italic;
+    margin-bottom: 48px;
+    line-height: 1.8;
+  }
+  .contact-card {
+    max-width: 380px;
+    margin: 0 auto;
+    padding: 28px 24px;
+    background: var(--paper-warm);
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    text-align: left;
+  }
+  .contact-card h4 {
+    font-family: 'Gowun Batang', serif;
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    color: var(--data-blue);
+    margin: 0 0 14px;
+    text-transform: uppercase;
+  }
+  .contact-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--line);
+    font-size: 13px;
+  }
+  .contact-row:last-child { border-bottom: none; }
+  .contact-row .label {
+    font-family: 'Gowun Batang', serif;
+    font-weight: 700;
+    color: var(--ink);
+  }
+  .contact-row .value {
+    color: var(--ink-soft);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+  }
+</style>
+</head>
+<body>
+
+<!-- ============================================ -->
+<!-- 표지                                           -->
+<!-- ============================================ -->
+<div class="page cover">
+  <div class="cover-header">
+    <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAABLAAAADICAYAAAD4HxhwAAABP2lDQ1BpY2MAAHicfZC/SwJxGMY/11WWWA05NBQcJU0FUUtTgYZOEfgj1Kbz/FGgdt33QprLoaloiEZrCaLZxhz6A4KgIQqirdWghpKLrw5aUM/yfnh4Xt6XB5TnvFEQ3RoUirYVDvm1eCKpuV5Q8dLPIGO6IczlSDAKIPSSMGwrzw+936PIeTe9rhfTO6/Xq8kFpbo7UY4FP1Yu+F/udEYYwBfgM0zLBkUDxku2KXkJ8BrrehqUODBlxRNJUPakn2vxieRUiy8lW9FwAJQaoOU6ONXBhfy2vCslv/dkirEI0AeMIggTwv9HpreZCRBgBmRfv3sQ2bnZ1pZnEXqeHOdtElyH0DhynM9Tx2mcgfoIta32/mYF5uugHrS91DFc7cPIQ9vzVWCoDNUbU7f0pqUCXdkNqJ/DQAKGb8G99g3j4l+xfPB+eQAAAAlwSFlzAAAD6AAAA+gBtXtSawAAALRlWElmSUkqAAgAAAAGABIBAwABAAAAAQAAABoBBQABAAAAVgAAABsBBQABAAAAXgAAACgBAwABAAAAAgAAABMCAwABAAAAAQAAAGmHBAABAAAAZgAAAAAAAAA4YwAA6AMAADhjAADoAwAABgAAkAcABAAAADAyMTABkQcABAAAAAECAwAAoAcABAAAADAxMDABoAMAAQAAAP//AAACoAQAAQAAALAEAAADoAQAAQAAAMgAAAAAAAAAUWyblgAAIABJREFUeJztnYl7VFW2t/v/6FjadvfX7f1u099zySBOpBIIREREERwQ4QoKirdBFLTVxsamFeGiApJBUCYRFDMwDyIyyaCESVBmSTCEQELIRCqpqvU9a5+qVKVSSWrY+4y/t3uZEKWyz3zOe9Ze6zcEAAAAAAAAAAAAAICJ+Y3RAwAAAAAAAAAAAAAAwDQCy+/3B77p9G/0HAYAse+rAAAAAAAAAAAAcHYGVlASQBaoB+sYAAAAAAAAAAAAVkXfDCxLCxWrjddewwcAAAAAAAAAAIBz0TkDy2IZVx2MG9kAv02WQ3+w2gAAAAAAAAAAAKcILH/AoQSnDppQC4TkmvnGljy8xu28fOrw+31GDwEAAAAAAAAAAHAs+gosH+sTX0d5YjqP0jFLzCrJYrHAyyTCfCvdtGBNAQAAAAAAAAAADpxCyJksnrYWunSjnC7UnTNdXLxxjqqafqVWX2uHbDFb4Cdqamukc3Vn6EK98evazHH++lntK6+rwM8AAAAAAAAAAADgoC6Ep6//RKO/fpTcxammi6ySNHpl70S61FhOdqSm5Rq9sX8K5ay9SyyrttzBr707rAejt4Ve27u7Zc4qSaXB69w07+h7Rm86AAAAAAAAAADAsRgnsLY/KoSBGcOeAiuUSXapoZz+ceAVGlh6j1je7OJ0yioyfr2bJ9IDkUHDtwykz08vozrPdUO3HgAAAAAAAAAA4GQgsBwmsLQ6WD4qr79A/zzwKg0ovUvLNGKJFb4eSp0iqrSsq04/L06n4Rvvp29+3UpNbU32mkoKAAAAAAAAAABYDAgsxwgsJtSBkCVWRcNFeuvAVOpfkkFuRwir6OGO+HN2cRo9ve1RKrvyPfkCJe/RhRAAAAAAAAAAADAOCCxHCayOsJrhmlh/3zuJsr8KTiPM0KYUmmA7KA1eRjF1UpsqmCWy0LSfT9n7PFU0XiSfF1lXAAAAAAAAAACAGYDAcqLAavcyWn5Rk7eJpn33P5RT2kcsf7Cou70FFn9NJzfLq5LeIuuKp1P+64c3qKqpElMGAQAAAAAAAAAAEwGB5SCB1bWS4UysGnrrwDTKXXtPIDspzeYCK5XcRWmUzVlnRWk0ZEM/yj/+IV1tvqLrNgEAAAAAAAAAAEDPQGA5SGD1pLYqG3+lf3//Jt2/9l5yF9kpAyuVsoW0CsqrdC3DLCCwHtrQn4rPfiGKtQMAAAAAAAAAAMB8QGBBYLXD0+YqGsrp3UNvUe7au8hdYheJpS2HqO0l6lxx1hV/n0qjtg6jryu2UpuvzejVDwAAAAAAAAAAgC6AwILAakd02yM/VTdX08t7XzB8O0iPooxQkfriNJr47Rj68dpRavN7UfMKAAAAAAAAAAAwMRBYEFhC3gT1jdfXRrsvfUPDNuYavh1kBhdp5+Bpg/2K76Qpe16giw3nDV7zAAAAAAAAAAAAiAUILAisgLzyU73nBq05u5KGbx4kakRll6Ybvi2SnzrIkS7klbs4nQatu49m/vA6XawPyiuWd1ruGQAAAAAAAAAAAMwJBBYElqC+9QYt+nEhPbghS6wDt226ELK80qYN3r/2Pir4cQFdvVkdkFYAAAAAAAAAAACwAhBYjhZYWubR1aYq+t/D/6IBJXeJDn2iS1+JdbOvRIfB4J+LteyrRzbn0lfnPqfmtpvtyw0AAAAAAAAAAABrAIHlcIH1c+2PNHnXs9S/pE9I/IhOfVYUWDztUfte1Lvi7KuSdBqzfTjtqdpJrV50GgQAAAAAAAAAAKwIBJajBJav/SsXbj9UfYBGbXtESB5N+FgzgrW6uMYVB3ca1P7dnTTh29F0ouYYeX1eg9c9AAAAAAAAAAAAEgUCy0ECy+fTBFaL9yZtr9hEI7c+FMhWyugw7c7NmUwWysDKFsHyisedRv2K0imnpA9N3fMC/VRzXMg6AAAAAAAAAAAAWBcILKcIrIDEaWqrp1Vnl9FDG/uFpgmKmle9DV/vSYeod5VB/UrT6Z3vp1Nl4yVNXvH/2yUWZBYAAAAAAAAAAGA1ILCcIrDITzU3r1Lhj/Mot/QeyuJaURaeNhgproKdE+9f35cKjs+jBk9DhKrS/oTugwAAAAAAAAAAgPWAwHKIwLpQf5beOjCVBrK8KjJ+HcsMUfeqOI2e3PIQbfhlLd1su0l+f7DeFwAAAAAAAAAAAKwOBJZlBRZnEvUsaXjq3M+1J2jS7mdFXaisonRyF1k3+yq8Vlco0mnMtuG0r3I3tfk8HZYdAAAAAAAAAAAA1gcCy7ICq3tY3vj8Xvqheh89s/0xIa64Ox8XOW/vOGhRiRUeOcXpNP6bp+jYtbJ2YcX/hLwCAAAAAAAAAADsAwSWhQVWSNSEZWIFCpa3+jy0rXyjVqw9kLnkLuLsJe7Wp3UajJ7NZN4IjTe9/fspe16g8oYLYh34yRtl3QAAAAAAAAAAAMDqQGBZWGB1FDWhqPPU0VfnPqfB67M6S6ASa0mryBDZY8XplLv2bpr5/ZtUe7NGLD9UFQAAAAAAAAAAYF8gsKwusCLk1a+NFfTB4ffo/nX3tnfny7K4tOoY6fToplxaceoTamxtjFj+yPUCAAAAAAAAAAAAOwCBZVmBFRI0nH/EXfe40+A/9nOnwbsNX4eq4omtD9LmX9ZSc1uztgb8weWPJqwgsQAAAAAAAAAAADsAgWVRgcUVn4J+huXNqdoT9OKuZyi7JCOwHL3DlinVGllYXKOrqyhJo6e2PkIHq74jn99Hkb4KqgoAAAAAAAAAALAvEFimFVihjnqdf85F2/3k8/mEzDl6rUzInez2KYPWDXdpsM6VJt64WHt2cQaN2/44/dp4qdMKgbgCAAAAAAAAAADsDwSWaQVWzzS2NtA3FVvp0Y25IkvJGgIrWiaYNu7s0sD4AwKL5VXu2nvp7/smU93N2k61rnjaJAAAAAAAAAAAAOwPBJZlBFZ4nSc/Xb15hT4+sYAeWJepiStLyKuOwqrDn0XGlRYsrtzFafTQhn6Ud/x9unqzWltqFGYHAAAAAAAAAAAcCQSWBQSWlmkUkleVTRU0+/DbdP+6ewLih4WQlQRWFKElsq5S2+ORTQPo89NLqM5zvZv1AqEFAAAAAAAAAAA4AQgsSwgsv1a0nfx08cZ5+vu+lyi3hOVVuqgZZfT6SiwCxeaD9a6KOOtKk3CPbh5IX1dspBZvi9GrHgAAAAAAAAAAACYAAssCAovxef1U0XCRnvtmpMhYcheli2LnouB5iZUiWAMr2C2RBVZ6QF6l0yMbB9D5+tNE7VlnyLICAAAAAAAAAACcDgSWKQVWeL0rohavhw5X/0CPbXkgotZVoPh51MLoFgmRfZVOA0rvpok7n6GKhguhtRBcB3BYAAAAAAAAAACAo4HAMlJg+bsTWD4hcG546qjo7Gp6aH0/yg6TVtaI9G5+zrWuMoTAemC9m9459BaVN1yMWCcwVwAAAAAAAAAAAIDAMlZgdfI0IWHD8qqq6TLl/fgBDVmfLWpEWb9Ye0hgic6JRRn00IZsyv/xQ6pqqmRtp986BwAAAAAAAIBu8Hg8VFZWRvv27ZMaNTU1Ri8aAJYEAssMAovFjT+kbzj7qqrpV5r5/Rs0aO195A4UORfj6zCF0MyRKgrMZ5dGGW9xb/H1wfXZtOrMEqpvrQsUque6VwB0hm8cFi5cKC3484AxtLS00OzZs2nkyJFS49ixY0YvGuiCM2fO4KYfAAAsysWLF+n555+Xes2eOnUq1dXVkRWora2lp556ilwul9T4/vvvdV+WxsZGWr58udR76kWLFlF1dbXuywLih485PvZkHst8buBzhJ5AYJlAYPkjco8aWutp/PZR7aKHJZC7WBNYVuw66C7JIHdxb8os6a3VvBJ/TqV9lTvJ7/d2XBeBulfhNcAAKC4ulnrTwJ8HjOHmzZv02muv2eJGEMTGhx9+iG0NAAAW5dy5czRgwACp53EWQiyGrICdBJaKZeF9g/cRYH5qbbL9IbAMFFhhEwbF/1p9bXT2xil6autQbapgsdZpUIwrmIFlwRDdEnnaYFE65ZT2oae/fpRO1BxXvn6BfYDAsg8QWObh0qVL0rKiDh48KN7sRgMCCwAArAsEFgSW2QQGcPb2h8AyUGAFYXnV0NpA28o30RPbhmiyKjhVMCiwRFhPYrULuOJ0yl17H72+7yX6+frJwFJHXRmR3wATwxdfPS7mEFj2AQLLPMg8rrq7gYHAAgAA6wKBBYGV6PUfmItam2x/CCxDBZYmaepartPKU0vo0U2DyF2SStklGWEF261S86p7wTZoXV+adeifVF5/gXx+X6DTIi8/RJWVgcAC8QKBZR4gsAAAAPQEBBYEVqLXfyvCz6f19fV04sQJKikpEXVbR48eTSNGjKBevXp1uR743/F/M27cOHHfw3+XP6Or7HQjqLXJ9ofAMkBg8YEhtI3fT7Ut12jesdlap0GeMmg1aRWtJldxOrmLuMsgZ2ClU+66eyjv+PtU3VzVobYV6lxZHwgsEC8QWOYBAgsAAEBPQGBBYCV6/bcKDQ0NtH37dnrjjTcoMzNT+rbOzc2lWbNmiZILTU1Nhi1nrU22PwSWEQIr0GmwsbWBJu1+VtSFcgfET3YxZ19lmGI9xDw9MPJnxank/oqnQXLtrgwqvrCaWrwtYVlXwC5AYIF4gcAyDxBYAAAAegICCwIr0eu/2e9Hd+zYITKm7rjjDunbt6vg3/Xiiy/Szp07xRj0pNYm2x8CSweBFalsvP42utRwkcZufywgfbjLIP/u3qJjn9HLLyP6ldxJj6zPoQNVewPSyiekHbAXEFggXpwksFS0qy4rK5M2PggsAAAAPQGBBYGV6PXfjPA6KCwspD59+kjfpvFGTk4OLVmyRLdjodYm2x8CSw+BxQInYLE4E2l/1V4a+83jgal2gULtgWwm7tTnLrZesXYRYhlSRUbZxJ1j6Ej1odB0SWBLILBAvDhJYKm4UZC570JgAQAA6AkILAisRK//ZoKn7n388cemEFfR6mfx2FRPL6y1yfaHwFIusPztmUfNbY20pXw9jdr2SKDWVfB3WqzuVYdxa9+LDLLiNMpdew+9uX8Kna77OVCsHdgZCCw145M9RjONDwLLnvsFBBYAwEqcP39eanasmYOXNRkgsCCwEr3+mwFOpti7dy8NHjxY+jaUHTxGHquqkju1Ntn+EFgKBZbIPgp02mvw3KAVP31Cj295MEJeWThEphgHF5/PoP6ld9Gcw/+i8oZfNHEnVoKMPQaYFQgsNeOTPUYzjQ8Cy577BQQWcAIqHuQRas9zet2/mDmSPWeaWWCpuL+xU/D9VnidJbsIjFjhjCa+B9GzxlWywWPlMavIxqq1yfaHwFIgsCI77fl8bfT2wdfowbV9RZZSvyJ71LkKDy4+//mpJXTDU0fy6ZzJBS9mDiCw1IxP9hjNND4ILHvuFxBYwAlAYOkTEFhyAwLLueFkgVVdXU2TJk0yfBskGjx2XgaZ1Npk+0NgqRBYgX+yvKr33KCJu8d0+h2ZxdbNwnK3d0vkZcig/iV96OvyjaHlTzLtsfPf5gLwUFZmBAJLzfhkj9FM44PAsud+AYEFnAAElj4BgSU3ILCcG04VWJcuXaLRo0cbvv6TDV4GXhZZ1Npk+0NgSRJYwelyQc3S6vPQjzVH6flvR1N2oEA7F2fXCrRbrUh75HhZXKWKToNPb3uUdld+S16/N2qmVLIExVXon5G/A2LLSCCw1IxP9hjNND4ILHvuFxBYwAlAYOkTEFhyAwLLueFEgXX16lUaO3as4eteVvCy8DLJoNYm2x8CS5LACtW80joN7q3cRc/tGEn9SvsYvjxyJZb2Naf0Lpq8ezyVVR+kNl8b+YVY0rLOZColf/t67UKO+Z1b/NEMN5MQWGrGJ3uMZhofBJY99wsILGMEB9fKMPP6UP2AqXchaAgsfQICS25AYDk3nCawuG7UG2+8Yfh6lx28TDJqYtXaZPtDYEkUWExL201ae+ErGrP9Ma1Yu4WnCnaM0HL0K82g6Qem0c/XT7annQU9ksypflr5e6JWr5/mLf+B2to0Sdb+Ly0CBFbsAYGlZoxmGh8Elj33Cwgs4x6m5s2bZ+pp9hBYiHgDAktuQGA5N5wksPg6uHjxYsPXuargZUv2Wl9rk+0PgZWEwIos1s5SJf/HD+jhjTmiWHvoM3uLulFGL1dCwctRxGNnGaeJrPxjH1JV0+Vgn8HgGpCyb2gZXEF15acbTa308qyd9F/DlpKnRf4URT2AwIo9ILDUjNFM44PAsud+AYFF5PF4aPr06dL37Z5i3LhxVFenooGKHCCwEPEGBJbcgMBybjhJYB09epT69Olj+DpXFVlZWXTyJCePJI5dtj8ElgSBxV+bvc30jwNTKWctTxnUhE92aaS0CoggEyxjIjFw7T206ucl5PGGToRK8Gn6qqLqBo17cwvd3r+A/jLkE2ppaSUrAoEVe0BgqRmjmcYHgWXP/QICSysaO3ToUOn7dk+RmppKx44dI7MCgYWINyCw5AYElnPDKQJL1b2l2YJfknk8noTXk122PwRWEgKL4eLlF+vP08t7JlA/0Zkvg7LaO/SlWThSyV2SQe6SNMouTqfhmx6g9ee/Io+3RflUBa/PTz+euUqjpq2n27Lz6BZ3HvUa8im1eLhQvPWAwIo9ILDUjNFM44PAsud+AYFFtHXrVun7dazx8ccfk1mBwELEGxBYcgMCy7nhFIF1+PBh8TLH6PWtOngZDx8+nPB6ssv2h8BKSGBp0wVZ5pRd/Z4m7nyasvnvFqd26Dho9HLEGl2PNZ36laTRuO2P085ft1ObzyO9SHuHdcql4H1++nr/BXr0byXkysojlzuPbsnKh8AyOCCwrCOIzD4+CCx77hdOF1her5dmzZolfb+ONSZNmkSNjY1kRiCwEPEGBJbcgMBybjhBYPH1d86cOcrXZW5uLk2ZMoUWLlxIS5cupT179ojg7/ln/O/4v1E9jjlz5ohlTgS7bH8IrHgFltYWj1p9rbS9YjM99+1T5G7v0BcRpcYvS1xRHArOuuJMskl7xtKBK9/Jz7qK/Dw/kc/no+UlJ+iuJz4XWVfhAYFlbEBgWUcQmX18ThJYFy5coEGDBpk20wYCSx5VVVU0fPhw6ft1rNG3b9+ka2OoAgILEW9AYMkNCCznhhMElsrr77Bhw6ikpCSuOpP83/Lf4b+rYkzDhw8Xy5wIdtn+EFhxCCyRexSoL776zDJ6fOsQIXqE7OlKYlkgwrPGRDYWC6ySDPr39/+gc3WnIoq1y6JjAfzGJg/NXfoD/ecDn9It7ny6xb0QAstEAYFlHUFk9vE5SWCpuOlnGSQLCCx58FvYO+64Q/p+HU+sWrWKzAgEFiLegMCSGxBYzg0nCCzev2Vff/nz+JqaTL0p/rv8GSrG9n2Cx7Rdtj8EVhwCi6VLq99DHxx+lwat76sVai8KCSDLB3cbLE4ThegLfpxP9a03Ok4ZVFT66vLVBnrtg2/pjkGftAurFPE1JLEgsIyNXbt2RV02CCw145M9RjONDwIruYDAMt+25uvkvHnzpO/TyT6omAUILES8AYElNyCwnBtOEFgrVqyQLog4g0rG7CP+DP4s2RJrxYoVCY3HLtsfAqsbgRW+27LGqWm5Rq/vn0LZJXdqmUvBLoOiaHu0WlK9DV+WWCJbjL+3EFiD12fSZ6eWUnNbM/n9aoURH9S/VNbR8zO20u/65bfLKq59hQwsc0VXNz8QWGrGJ3uMZhqfkwTW2bNnKScnR+pyzp07V9qUbggsOdTU1NCoUaOk79Myt4GRQGAh4g0ILLkBgeXcsLvAUlF/kmtZNTU1SRsjfxZ/pswxzpo1K6E6WHbZ/hBYUWIqC6yGUAaW1+el09d/pml7/4fcpaGMq3aBZfHILr2TskvSacTmB2jt+TWiOH1XJPvgFPz7fr+Pjp+6SmPf3KAJKyGtQhILNbDMFRBY1hFEZh+fkwSWigckmVk2EFj26360adMmMhsQWIh4AwJLbkBgOTfsLrBU3FOquI7yZ6rcrrFil+0PgRUlXtn7QmAKoU/Iq/2X99DkXeMpSxQ2T6NsnmpXYkF51eVUx3Qa8/Vw2nixlLzSs66CUxD5K3cZ9Invv/7uFxryfFFAUC3sVl5BYBkb/GB27NixqMsGgaVmfFYICKye4am3spdz/PjxVF9fL2V8EFhy4ML6Rh+PwZgxYwa1traSmYDAQsQbEFhyAwLLuQGBpf/xosf55jUILP0xu8CaygKrgacQ+mndhWIa8/WjIkNJCKAijlTKLkq1ZpfB9j9zsXZNwr2673/ocPX3IitKy5CSVewq9FmilpbfR83NHlq57gTd+dgKusVdECapILDMGt2dmCCw1IzPCgGBZcx+8cQTT9C1a9dMNz6nCiyWiSwVjT4egzF06FC6dOkSmQk7Cazq6mpatGiRaJmO0OJvf/ub9O1qVYFl1jp0yWJmgcXnu3379iG6iBMnTnSYamYXgaHqnpJrVZWVlUkfJ3+mzDpYr0Fg6Y+pBVZRGr2yZyKdu3GGlv/0CQ3Z0K89S6lrGWSV6NgtsV9xBs059DZdbvq1Y70vSfVVwj+P/3f9xk2a88lB+q+hS6NIqo41ryCwzBMQWD0DgRU7ThJYssUNR9++fenkyZNSxgeBlTy8LXibGH08xtJ0wyjsJLCAuaeoxwMElj0EFnCmwFB5T6niGio7I/81CCz9MbfA6k0Tvn2Kpu59kQauvVf8zF2UHqVAuzmDa3RF/ixYq0t8DXQaHFB6NxVyp0HPdW2j+ILZUgF5laTD8vNUwbDPqKlrpr9/uJtu71fYhaRCBpZZo7uMDwgsNeOzQkBgGbOcHFu3bjXdfstTjf/9739HzdB4+umnbbutZXc/MrK4qyogsOzNmjVrpG9XCCxzAYFlH+wiMILwlHmeOi9zeebMmSP1GsqfxZ9phnIBtTbZ/hBYkRGoc9WescTySky3M8HYkgiWVyKK0+ihDVn02c+fUIv3pvRsq46Vr3zEhz93Gpw86xtKcRdQSoSYSsnsPvMKAsv46O4mAwJLzfisEBBY3cPSl+WvinW/YMECR++3ZtnWKjoLyQje765cuUJmAQLL3qjINIXAMhcQWCRq+PJ4jxw5QqtWraI33niDRo4cSbm5ud0uZ58+fcQ5eeLEiVRYWEh79uyhyspKw2oV2kVghMP3RDKXh7cZT7+UmamdlZVlivvAWptsfwisSNFTrEkenkrI4krLvArVi9JkUGrUTCdTBhedD8q34nR6cstQWnV6WaAmlTa1j+HS6p1JXG5pn+unspNVNPKV9SLDKiUrj1LcC8XXWKSVXQRWY2MjLV++XLd6FHPnzpV6opw0aZJYhmhAYKkZnxUCAsu4qWXdHZNO2G/Nsq3NWtCb62yYZR0xEFj2BgIrFBBY9jp26+rqaPv27fT6668LqSH7PD1u3DiRxct1vLQmV+pRITBycnKE2OPPTiSSPWY4K132sTxkyJAuG1jFw9mzZ4XoNEsmfi0Elj0FVvdhne6D2eECiwvOF6fRxG//m/Zc3kE+LtYePl1QGoFP9fvJ6/PRxl3nqf8zXwSmBwYj/umDVhdYeiP75NTdDRkElprxWSEgsIzbJ2TdLFh1vzXLtpa5/t566y0xDVPW582bN09ZhnW8QGDZGwisUEBgWf/Y5e23Y8cOIZdkFt2ORZgsWbJEWpMWK80KSfZ4V/UyqVevXqLLcENDQ9xj4r+zevVqyszMNNU9YC0ElhMFlvXCzdlXxWn0xr6XxXr3B3KtZNzWdrw3DmR0+f3U1NxKn351jO56YiW5wuVUAplXEFjxc+HCBRo0aJC0ExPfnHYFBJaa8VkhILC6r3fAdYjMuP7tsN+aYVt7PB6aPn26lOXh8/WhQ4do1KhR0tYRP3xx9oAZgMCyNxBYoYDAsu6xy2PhKX6yM63iDZZmL7/8Mp05c0bJSwg7CiyVNUeD2+TFF1+kkpIS0dUxmDnG00B5G3E3Yv4z/zv+bzhLnuWXqvG8lsR5BgIrCSCw9Iv+JXfR+0feoSvNl9unCwazpJIlsnMhp782NHrog6Xf0388sIhcWVzfqiBhaQWBZY6pS/z2oSsgsNSMzwoBgdU1VVVVNHz4cKXrn2svcQ0mJ+63ZtjWPOVj6NChUpaHb3Zv3LghVXpyNpeM6Q8ygMCyNxBYoYDAst6xy9fRpUuXKsmUSVaavPnmm1RRUSF1ee0osJhNmzYZvhx6xaZNm0y1/SGwEFLj/nX3UuHx+dTm9bRPGGRvFT55UJ7d99H1+pv0jwV7tXpX7o/oFveCmIu0Q2CZ96asuwsLBJaa8VkhILD0a5fclaA4fPiwI/dbM2xrmTU3gtP9ZG+P7l4+6AkEln3h/Zbrbpq102p3QGA5W2DxvvvDDz/Q4MGDlZ2fZARn8rBg46xfGdhVYPHUy2eeecbwZVEdvIzXkphmCoGVBBBY6sJd0pvcJWk0bONAWnwyn3x+L/n9PG1QRc0rreoVXwRO/1JDz765OTBlsOeaVhBY1nlY2L9/f5e/CwJLzfisEBBYxk0flNXq2ar7rdHbWvY2Dj6sy86elVXsP1kgsOyLlc/nEFjOFVi8jfjFgZ41rmRMC+fM32Sxq8BitmzZYqltGm/wsvEyJgMEVhJAYKmMVBr7zWO05eJ6avO1dVjvKsq5tnm9tLfsEg154StysWzKzNe+QmAZBr91l3VS4ocpfqjqCggsNeOzQkBgRae8vFwUY9VjGyR702DV/dbobS1ziih3b+IuRUxNTY3UOlg9nb/1AgLLvlj5fA6B5UyBdf36dZo2bZqyc5LKkNEZz84Ci6eDvvHGG4Yvj6rgZUu2dEQtBFbiQGCpi5f2PEdlVw6IToOdpwjKVVhNN1up9JvTNGDsF+QSBdoXCoHVWUAlP40QAis2uKDgjBkzpJ2UuMZLd298ILDUjM8KAYEVnVWrVunLZ82eAAAgAElEQVS6HRYsWJBwFpZV91ujt/WePXukveUdP368KACrKnuP90ejgcCyL1Y+n0NgOU9gXb16lSZMmKDsfKRHcK2u7mZGOFlgMVz8Xq+XiHoGLxMvW7LUQmAlDgRW8uEuTm3/Prs4nfqX3klvHXyVzt04I6YNaiiYMhgQYs03W2hp6XHq89gKujVb/pRBCKzE4OkiPG1E1klp9OjR3XaygsBSMz4rBARWZ65cuUJPPPGErtuBOyYdPXrUUfutkduar4E89UTWsrCwCheQsreJGR6oIbDsC8tXlrAytynL4bKyMuVjh8BylsCyg7ySIbHsLrCYffv2Gd5NUmbwsvAyyaAWAitxILBiiGL+mh4mqUI/71eUQdlF/OfelFWUQf1LMmjG93+nG56gaNCyr+SLK/5cH3l9fvro88N0a1Y+3ZJZQL91F7QXa3dlQmDZqfsZp6u2tLR0+fsgsNSMzwoBgdX5HLly5UpDtgVPh0gkrdyq+62R21r2NL/I44inh3CBfivfWEYCgaWe8Fbu0YKnNvMDULTgjEIuEr1w4cKoMXPmTBo5cmTUGDFihPR28XrtsxBYzhFYdpxalmhGjhMEFp8PuVOfHSQWLwMvi6yma7UQWIkDgRVrhlUwyyo1lHFVnC4klruI/5veNHhdJr1/5B266W0WBdU7IDkBy+cnunKtiV753510i5gyyN0G88gVNkUwRfwcAssouJYK11SROT2pOyCw1IzPCgGB1RFudf3www8btj1YnsV7g2PV/dbIbS1TMPHnRNYz4e5CsrP4kmm5LQO7CSyeqt+VKOLtd+TIkS5l0ebNm7sURfPnz6eJEyd2KYvsOC0mWkBgmQ8rCyy+LpaUlNiyuHciNZGcILCC233Hjh2Wllg8dl4GWfKKgcBKAgisRCJMaBVr0wZHbn2I1pxZSS1CXvlEt8HgTi5rVw9+jtfrp+Onr9LoVzeJzKsUzrpqr2+VfI0rCCw5cEqxzJPS2rVru/19EFhqxid7jGYanx0FVltbm9RpZXqlmENgGdskg0VVZDts2XUMOfjz+HONwsoCy4wPe3YPCCzzYWWBxVlKssdupigqKopLcDhFYAU5fvy4oS8XEw0eM49dNrUQWIkDgRV/uHkKYSCyS+6k574ZRd/++jW1tde7YjoWbA/9KTGdpZ0Q/eRp9dKOg+U04qW1dHu/QpF5pUW4uAr+DAIrmbe40dL8o72x5bcukW9nc3NzpZ6QomUHRAKBpWZ8ssdopvHZUWCZpd5CvFMKILCMrTHYlVhas2aN1PXF08p5erlRWFlgqTpfIYzbpkEgsOwvsDweD7399tuG79OqRQdngMeK0wQWwy+KrDSFlMca+XJLFrUQWIkDgRVf1lW2EFjp5C5No34ld9Kk3c/RD1f2U6uvtRs5lXwOls/nE/Jqw7fnqN+Y1fS7foWBGlcFyjOurCiwqquradGiRTR79mxR/DxcLg0bNsxy6cs9dSBkILDUjE/2GM00PrsJLC4MO3bsWMOO08jgsfCYYgECKz5OnjxJffv2lbYcK1asiPp7ZNfB4ti1axcZhZUFFr/Imzt3ruH7vJMCAst8WFVgcYMTM7xcUh2LFy+OOQvLiQIr+Ey7e/duGjx4sOHL21Xw2HiMPFZV1EJgJQ4EVnwSq29pb+q3JoOyS9Lpld0T6WLDBfL6vMJRidNVN+esZDQWH0Cbdp2j//vAYnKxSOq7kFIy88MKtXfMuNJ+vtCxAotlD0sfo0+AsoIzDTjjoDsgsNSMT/YYzTQ+OwkssxaG5U5LsUgsCKz4WLVqlS6d1mQ34+CYM2dOh26HemJlgcWwaDR6n3dSxHLvIQMILHsLLD7f8XlP7/2X69DqLc14Ojp3QY4FpwqsIHx8ck00mfWCZewzPCY9zh21EFiJA4HVfXCmVXZpqAMhF3DvX3wnvbZ/MjV4VFzUO5vepmYPLfryGN3W72O6NdBh8JbsAnJlFpArK5iJhQyscOrq6kTmldEnQlnBb517eqMDgaVmfLLHaKbx2UVgcd0rns5r1PEZSybW5cuXddsvuruB+fDDDy29rVXst91luHLnV9lilDsncgdFI7C6wNq6davhx7OTQi8JBIFlb4HFQkd2Q4zIKfuc+cTT9rsSrnyfUFlZKc4hL774orKZGPy53E00FpwusMKnl3KB9DFjxhi23Py7ebvxfqIXtRBYiQOBFSGsilPJ3d5xMNBpsCRdZFxxsfaHN+bQR8f+V+s0KLETQaeqWX6/yLr65VIdTXnvG01WcZaVzrLKqgILtTKSDwgsNWM00/jsILCs0tWopyKgEFjGPcBNnTqVmpubdcv64X3VqMw1qwssFVM6EcY3HYDAsrfA4u2r4hrN11VumJTINC+uVTV58mQlxw03konlGRECqyO8zrgEzFdffSVe9Ki8r+PPHjdunLh/VFXjqicgsJIAAisyWFixwAplXWkCK4Oe2vYwFZ1bLepdcZdBkiywwucger0+KjtRRePe2Ex/yOFi7Xli6mBKVIGlvvOg1QQWamUkHxBYasZopvFZXWDxcb5p0ybL1NXgca5fvz7qzTYEVuzwNpe5DNzNUO+Hr8LCQukvwZwgsC5cuECDBg0y9Dh2UvD5Qg8gsDQ4e4iziDgjxU4CS2bH2Hgym3uC94/3339f+tjGjx9P9fX1Pf5+CKyetw+/tFi6dClNmTIlqQZZ/Hf5M7j8AB9jRnYDDgKBlQQQWKGpgtFkVrboNJhGz+14inZc2ko325rJx9P8JN54dvwkP3l9Ptp3tJIemlhCv++vySsRWVz3qqO00nv6oFUEFoNaGckFBJaaMZppfFYWWFaTVz11tYHAig2+6eSsED2LqquoqRjrA45srC6wzPjAZ+foSe7KwmkCi6cp8TTiI0eOiAdqfrDOzMyM6TiymsBSMQ2br/tcFF4GfC3mTByZ42PJzrLdiPMZ13Di/Sqys3qsYdZjJvzY4TIxPB30wIEDnbrFB4PPKVx/lP9blYXYkwECKwkgsKJFYAphEU8hzKBxO56kn2tPUqs32GnQL+0BLBj8mWLaIPnp4I+VlDFiObmy87sVVSlZmELYHaiVkVxAYKkZo5nGZ1WBxTcwfNNv9mmD3QU/rHDqevBNOwRWbMiWSbE8aPD0Qp5mKHO98TQ4frOsN1YXWCgPYM9sDDsKrOCDNmd7sCRnGcgih+s1JfMAajWBpaIm7fTp07vNUjP6vBjr+d0uAgNEP/ZPnDghjv2uamzaZftDYBkaGaJYu5ujOEOrfVWcRk9tfZjqPPWynFUYvnZxFfxwn99Pqzf+TLf1K4xTVhVAYEWBu0pZ+QHX6IDAUjNGM43PigKLp1i8++67Svd9fsDQ69zBhUMPHjwoaj7I+kw7Cyy+GZQ5/li7rKmYAsNZwnpjdYGF8gD6Rk/ZiU4SWPxZwSwVzuzgMXOmx+bNm0UTET63cibPiBEjqFevXsrkh9UEloqH9DVr1kgd49mzZ6V3wovl2mgXgeEk+BrE2dOcuceZbtu3b6eCggKaOXMmjRw5sj2TMjw4ocLO2x8Cy0TxwHo3/fP7adTS1nVh1+TQpJU/ILCuXW+mt/O+o99lF1AKF2uPkEbBDKyUzI8Mz8SyisBScZF3UkBgqRmjmcZnNYHFN5mqu9RkZWWJmxK9szxkFqa2q8DiVuyzZs0ypNiubHEWjzyTidUFFoPyAPqFXse3CoHFBb75+Ga5xDF79myRCcQPmT1FMrV2ZAQXJu8KCCwXrV271vS19SCwrJUtxdsifFoiZ8iHnze4i2aiJSuKu7hHt8v2h8BSHqmiy2D7FMGw4Owr8bUkjYZvfoCW/PwxNbU1BQRTMoRPOfRH1M7yk8/vo3MV1+mV2d/Sn3IXGTIl0K4CC7Uy1Fx8IbDsMz6rCCyeKlBUVKRLvas5c+YIUXLy5Ekhs/Q41mSHXQWWilbsXb0Z1eMBh/evU6dOkZ7YQWChPIA+oeeDkAqBZeXo7poOgSX/vlHFOoXAUgPXswoKp/Dg6XrhNbCCAiqawB42bJiuM3Q+7KIZhl22PwSWEVGcFpBa/OcMevrrR2n9L0XU2NYgrUNQUIJ1mjLo89Hhn6voyanr6I8DP6ZbomRemTGsIrD4zTa/4dbrBGW3gMBSM0Yzjc/sAovPmcePH1eedRVNKPDvXrx4sS6/V3bYVWDJ7gbIU0Y4q8/I64neHZ/sILBQHkCfGD58OFVVVZEeQGB1jAULFnS5riCw5E+/5hdWffv2lTpGOwqsixcvUl5eXgcx1FVwvbdYsh2jRbRpeFaOuXPnRnUKVtv+XQGBpUOEZFXkz1Lpqa2P0OHq7+mm9yb5/VqNqqTzr8KLtJNX/DM4bfDYqSuUPXo1udrlkFaw3exhFYGloluVkwICS80YzTQ+MwsszrZ55513dH1Q5YcGzr4Kwm/5JkyYoNvvlxV2FFh8HeXpQDLHzm9jeRvHCu8fVi80bQeBhfIA+oRe25OBwOoYPFU6/Fqkev9Xua25XhB3XZU5Xu7a2NTUZNppySzDWIr1hNUEBs69cq/ztRbb/l0BgaVbZFBWSXqHPz+2ZRD92nBJFFIPdgRsI7mSRpNiWivP0u2n6f8++Ikmhbi+VaY15JWVBJaqBw6nBASWmjGaaXxmFFgsrlhUJFMEN9F6KRUVFZ3Gwx2krHbDZkeBxaJJdqvz7h4S9aqDxQ0DysvLSS/sILCcUB6AMxDCMxI4myE8u4ELhwenynDNFhVNBvSUqxBYsa97qwksFS+T+cXWli1bpIyPr/t8/Zc5Pu6U21XnOSsLDCece1XE+PHjhci1+vbvCggsA2LA2rto6t4XqK7lOrGyai+uHhBNMuFPbrrZSvlfHBP1rlxZPGUwXwisaIXbzRpWElgqb9btHhBY1gk7CazS0lLdpwfx7+PfGw1+mcG1FFSOiT+7p9bqThdY3JVLZqH7RAoBq3r7HGsdLhnYQWA1NzfT1KlTlS1HosGFv8OlE3elCgon7lLF3aqC0omPG+5kF6zfwg83yZStUCGw4hW8yQCBFfuxZDWBparxAq+DQ4cOJTUu7iSnYmp4rA06rCYwVN0z2j2e6uL4str27woILB3CXRzIvCpOpSEbsmje0feo3lOnTepTIK20wu0kirX/eqWB3ik4QH958FO6rYOwCogsE8gpuwks3BQlHhBY1gk7CSyeFsDZBnquP/593U1H4C41/BCq6ve/99579OWXX0r7PDsKLNkP6LFO8dCjDhZnJ3CWgh7YQWCx6OGaIjLGzOI4KJx4SikX+g1KJ97nOOsuKJ24Oyk/8Aalk94dJPXszsnBy68XuFeLPYPHigJLdv3CYHCmNu+nDQ0NcY2Hr+l8bA8ePFjJ9ov12LGawJB57nVSDBo0SDSCsfr27woILKWhiSu3+D6VHtvyAK08tYRqb9Z0qFUlp3B7sOZV4H8+P52+WEsT/rmV/o/oNGgdWWV1gcUFerlQr8yTA1+EuYMFT2fhh8EXXnjB8JOjioDAsk7YSWAFp+3JzEjqLvj38O/rCRZcb731lvTfzw/N1dXVUvdbuwksFeJo1KhRVFOjXf+NrMOld7FsOwis4HKwdApeh4PSaenSpbRnz5526cSdqcI7VelZb0wvVGWkxZuhmAwQWLE3mLCiwOJzLZ9zVa0vFll8jeBsab6e87LwtHMWVZzdyH+urKykHTt2CNmrskg4ZwofPnw4pvViRYGxZs0aw48Pq8WALraJFbd/NCCw9MjAKkmjx7cMpl2VO6iptbG9ULs8ecUEP8cnBNbZ8uv0yP+U0K3ZeXSrO59cEFi6wW+w+E1WrAd+nz59RJt2LhDJN8N8MeSbYK5RwieayLfk/Db2mWeeMfzkqCIgsKwTdhNYekzbS6SOhuzsMD7f8PmFgcDSt0NUollPKupgcfDn6oFdBBZQX5dG7w6jqvZLq0ZX69+KAouv6YWFhYavUz2CpXqszUGsKDBUXQOdeDzXWnD7RwMCS6aoKuotuguKjKti/lkGZRel0bDNufRT7XHy+iUXaI/4PijFth/4hfo++VlYp0Hrh5UEFl9EOMMhfKoA16UI1qMI1qFIpP4E//crV6501MmWgcAyX9hNYOk1lZAlNb+hjTcb6PXXX5fy+/Pz89trzEBgdc2qVatMc8yoqoM1Z84cXeoNQWDZDxX7pN4PQRBYsWfAWVFgqRq3GSOea4sVBYaKF0pOiF1RXlJZcftHAwJLVhSlUnZxRqjbYHE69Su5k57/dgxV37wSWHJtep9cuIaWn3zkI2+bj1ZtOEF/HbKEXJnmEE9OFFiim2ScD6ixYsXuZPEEBJZ1wo4CS/VUwp7qXnUH/z2uW5XM758wYUKHt7QQWPrtozzFg4vCJ4KqOliJTGlMBAgs+1FWViY9W5Uz0TnDXC8gsDoHFz63k8Di+/HFixcbvl5VBs/IiOe4saLAiHdmC8LV5X26Fbd/NCCwpEZ6QGKl0f3r7qN/HniNqpoqw5Zc9nRBTV3xCbrmejMtXFlG//Xw0kCnwbywaYMLDRdQThJYKh+q3nzzTeknOH6w+ve//92hXXasIXs8EFjWCbsKLFVTCVlAJPtwxmJ8yZIlCY0tKyurUwFxCCzS7WEtWVmkouMb70d6ZLNBYNkPztQxqouaLCCwOgefq+0ksBiu9xicFWG34HP4zp0741ofVhQYPGNl/Pjxhq9vq8XHUQr7W3H7RwMCS0qktgss/jp0Yz+af3wOVTZdUpBx1Zmqaw00ff5u+s/Bn9CtLHyyrNdlEAKrZ0pLS5XU55k+fTp5PB5T3ABCYFkn7CqwVEwlHDt2rJg2LEuw8bLG8zDB5w2WcpFTliGworNp0ybTdf1TVQOEa8TIq8UZHQgs+6FCqHKhaz2mtAaBwOocfG2O1nTAygKL4bqPXP/R6PUrO7jBR7wzPqwoMFpaWnTvFG1XIV1rwe0fDQgsGVEcrHmVTkM39KPSC1+2dxqUl3UVBT/LqyZ64e1t9Iecj0XGlci6Ck4fZJGVZQ+R9deAwFKvA82JqmlNnH21f//+hMcFgaVmfFYIOwssmcccT9uTJa/C4WyuWG/oupq6CIHVGZZMLJvMcryonkLBb7X57bZKILDshapjJFq2gEogsELBHfK4kdCGDRuiSkSrCyyWPDxrwOj1LDMSfTFmVYGxYMECw9e5lSI3N1fce0W+OLPq9o8EAivBcJcGM65SKbtIq3n1wIZM2le5kzw+fnuhTrWISlp+P+07eokGv1BEt2UXkMtdYLhkUhEpmQspxb0wkIGl1ftSKgVNSENDA02ePFnJCY5vWBKtycNAYKkZnxXC7gJLRtbjtGnT6Pr166QKn89Hu3fvpsGDB3c5BpZw58+fj/r3IbD0EUVcfDZy+qZZ6mAlU5srViCw4oPr1E2dOlU0gJEVzz//PF28eNHU03m2bt1KeuJEgcWiijvW8Tl58+bN4kVNLNM2rS6wZNWRNEvwMd3Vdb0nrCownHifHWsX+5kzZ4rGM0eOHBGlCrrLyrPq9o8EAiuuTCutw6Amr9JEvats8e/S6b+/HkEXGs5Rm59rUrFoSZb2voKd/43fTxt3nqM7H1tOt7gL2mteWT1SxNRHjo86/PxWdz49/tI68vrCa39p36ue+mA0Kt8a8YP5nj17khofBJaa8VkhnCCwEq07x8cWp/ZHm4qh6sZ86dKl4uEknvoYEFj6TNWTVSxdxbSt7go3ywICKz7M/oChQvLqIVLtLrD4fD9s2DBR72n27NnifMHnsxMnToh9KpkpzHYQWHaRWMnIKyucX5xyvMYjqDjZgJ8FWTqzpLp27VrCx7NVt38kEFhJRHZxOg0svZte2jOeLtSfC8kUv6IcIT9RU3MrfbHpJ+rz2IqOAoinDWZaP9sq9Gft+z/fv4imzu7cBtQJqCom3VOtg3iAwFIzPiuEEwQWwzeK8UwlZInE0zA4O8qIbM1ly5ZRTk5OTPUxILA6wlNnuA6PWWv78HRvFcey6uLZEFj2esBg0cTCSeb4WIixGNMTMzwQ8zSfaBlzwSyp8KY5fD/ItZw4eOw8fYz3FT0K39tFYDFc8/XTTz9Vdm+tMrgkweXLl219ftFzHzTDsc8lHsKP7/LycpGFq6qbfa1Ft38kEFhxS6s0cpf0Ft8PXpdJM79/ky7cOBuxhJwf5JMuMxqbPLTws8PUe9gyShHSKjzzyvqdBkORL+p3cYbZh8t/oKabHrH8cjLbrIPKopP8uUePHk16jBBYasZnhXCKwIpnKuGLL75IFRUVZDS8jll29NT1EAKrI1euXBFvO81yrOhVB4s7VJ46dYpUAYFlrwcMnupnxVpsIHHsJLAYfsG0ffv2TlnLZg2+/+DMMRmy0uznl67g+xkV12ezdPrUi1qLbv9IILDiinRyc8fB4nTKXXcvfXIijyqbfu1iGpvcHKzGpjb6d/4+umPQYjFtMKVTxpJdggvRL6S+T31Oqzf9RA1NnoAMtPdUQb2KtgeDL4Qy7D4ElprxWSGcJLB6mkrIN8H89izRbp5GAYHVEf5c2W/lZdS/CtLc3CxqI5npeI4FCCx7PWCoKKacbJdOoBa7Cawgv/76q7Ias7KCa1zu3btXWskUs59fVNWB5Pu0WLMduZ4UJxHMnTtX+vaEwJIDBFY82VeiaHsaDVp7H5WeL6b61vpAVpDawuKnztfSuH9sodv7FwrJE+o0GJ6BZY9ug7wM941aSTv2l9NNT1u3WW12VVp8Enj44YeVXQy7K+ocLxBYasZnhXCSwOpqKmGvXr2EDO4p08msQGCF4IcDnnJp1vpXqutgyZhS3hUQWPZ5wFDVzl51HTaQHHYVWMFsrO+++076MZdssHBZvXp1Uo2WrHZ+MRsqrl0QWHKAwIonitPo0U0Dqaz6ALV520KFxBValYNHK+n+Z9fQrd0Was8PK4Bu3XC5P6LcsV/QmYu11Cbqx4SKiQlFqLrGmAngKSJcgFPlRbGoqEjamxwILDXjs0I4TWCFTyVkcfXOO++It7dWP98Ea6okGwcPHuxyeoMVBJaqzmpWCZU1iCCw7POAoWJsHFxsHJgXOwusIDwrgRsbjRkzxtBzMdew5FqWXNPSaecXs2GkwLJSza8BEFgmi6J0chenUlZJKvUryaBnd4ykc3Wnla2XkFLwUVurj7btvUDupz8Pkzwf2WDaII9fWwZXVkH7z2/vX0Cj/r6ZPK2+0HoIiiq72ioD5BWnSsu8KEJgaZSVlXVIP3ZC8DI7TWDx2Ldt22bZjCsjp0TLEmUcMjOaVBamtlpwbSMVQGDZ5wHz7Nmz7U0iZAV/Hn8uMC9OEFhB+AUv17LkjFy9amTxSzHObOT7GFXFu61wfjEbEFgu025/CKwuMq34K8ur7NJ0GriuD/39u8n0c+2J6FlXUuBP9IopiZ5WL32+7iRlcKfBQOaVy+IdBsMjJfOjgMTSpj3+v4eW0D8Xfkf1jS3a+pWUHWQleHoSz8VWeYKRVbg9HAgs4CSBBewLT2Ey+ibQ6JDVLTESCCz7PGByppTsbciFmfFSAJgRnl7IL5f5+sAdAFk0ydrvhw8fTnl5eeLliZ7138x8fjEbEFgu025/CKxuM7DSqH/pnfS/R2ZSef2F0AIEBIs8zcKfxFPmfKJoecHqI3THoEWiWLvRsklJCBlXQK6sfLpzxDL6+IsjVHujOZBtpdW50roOOkNk8cVLZcH2YKxcuVL6OoXAAvECgQXMRrLFYe0S/EBVVVUlff1CYNnnAVNFDTbOPOHaWiA+WHrwvhJPoFB+8kKL1+ORI0do8+bNIhud999oxcGDMXHiRJo/fz4tXbpUZBBXVlYqz7Ky6vnFbEBguUy7/SGwomVfiWmD6ZRTciet+GkR1bREvBkKdwBJC4FgAXg/lVfeoNfmfku/z9GKtYcHyx5bZF+1L08B3f34Ciradooam1s1YdVpzdhbYPEy88VMjxTladOmSS8EyUBggXiBwAJm49SpU5SVlWX4TaDRwfXduAaMbCCw7PGAqerczVIMdIQFx9WrV8V1jTvc8kMvd0sbMWKElCwgPtaHDRvW3oGNu64dOHBAyBVILntj1vOLGYHAcpl2+0NgRUR2cYaQWA9vHEDfXNpMLV6tK4+WuRJWUVwCPF0w+Lk/nrlKT7+6gX7f/+Mu5E+w9pW1RRbX8PqteyG5n/6C9h6uENMlO62XKN/Z8ebkyy+/lJqO3FVwdhfXoFEBBBaIF6cJLK7XJLP+E0J+DSwnNmHoKrjui+xMXQgsezxgcnYeZ+lZpfaalbJ6eN3yepg5c6YuGfk9RW5ursgsYnnG9aCMzBgCzji/mBEILJdptz8EVkRw3asntzxER68eIl9gOps2vS/6DV2yN3o+v5fKTl6hwROKyCXkVOdC7VYv3O7KLOgg4Ia88BVdqWnqmLxm486C0R7g+SGB34CpPqlwUeK9e/cqWxYILBAvThNYso8RhNxtrWp/tGqMGjXKUoIQAku/B4yTJ09S3759pY6LP48/12lwRjzL+H/84x+iPqnRx31PwS9beZo1SzbUK7M2dXV1NHXq1G6nPcYbzz//PF28eJHsBgSWS7frS7xAYIVFTmkf+tuusXTk6qGIWYJq6jG1eX20ee95uvuJFULspGSGZ1jl26TbYAGlZGl//tP9i+j5GVs1eSVWbFAQdo+damFxMUhO2dbrpMLz81W+OYPAAvECgYUw07YuLy83RcaDWYJfehw+fJhkAoFlD4EVhO8p+CGYjx2WMJylw/caU6ZMEQXZ4xEyTirgzte+nTt30osvvqjLC0yV8fjjj4vtLrOrNQBmAwLLpfv1JVZsLLBSA1/Tu/lvwv5daTr98+BrdKbuVKATntwZbCxhfKLOk/Y/rvv05eaf6E8DF7XXheoof/IsENElW0r7v1tIt7KUy8qnvw79lN4pPEBV1+TXYbICvP25toieJyNO/1ZR9yocCCwQLxBYCDNta84oMHp5zBaya7VDf5EAAB0OSURBVBJBYNlLYMU6LY4lF9dU4tpKkQWvg7U/nVDA/cqVK6KItxUyrRLJzHrrrbdE9o2dXjYDwEBguUx5fXGIwOqpYHsaDVh7F807OpuuNF8W0wU71LuShvaZ/L/L1Y0055Pv6U+5H4tpgymWEVZdZVpF+XlWXmBKZD6lDltK+asOU22dVk/MiQ/shYWFur5xGzt2rCgAqhoILBAvEFgIs2xrLlY8Y8YMw5fHbDF+/Hiqr68nWUBgOU9gxQLfa9tZXrG4eu+993SpdWqGmDx5sqi3CpEF7AIElsu01xfbCqzsYi1CmVbRM7GGbOxHn59eSg2tDWGKiacMylnW0Ilc+/Rz5ddpyrvf0B2DFpMrM9/iNa4+ihBYHTOyXO6FdOdjn1HJ9tPU0OyxdVH2rjh79iyNGTNG1xPJ6NGjxVRFPYDASn4aRrxtsLsL/jx+821mILAQZtnWqopSWz1k1yWCwIoPpwgsu8KZ75zF6BRxFR78ovadd95xzLRQYG8gsFymvb7YVmC5S7WC7B2kVqkmsfjn7pI0enTz/bSlYiO1eFs6ySbuEKh9JwOtCPzZX2po9LRNdHu/QkrJ1GpDhabbhUuhPGuHqHmVR31HfUYnT18Vtb6C69UpEsvj8dDq1at1v4FR2XEwGhBYiaPi4mSFhzkILIRZtvWuXbsMXxazxooVK0gWEFjxAYFlTfgZ4ujRo/Twww8bfvwaHTxFdMOGDaZ+oabiOHNq2PX8AoHlMu32t63A6hBFqZRZlErZX6WTuzhdZGY9/fUw2lP5bUCnRDnBhnmWZNNh+a8f+/kqDRy3mm7pkG0VklUuUcDdqrGQUtwFIuOKl+N3/Qpp8Piv6PQv1x2ZSsy1APQs1B4ur44dO6brskJgJQ4Eltz9HwLLOSFjW3u9XpozZ47hy2LW4ILcsmooQmDFBwSWNV9aLl261JFZV93Fu+++S42NjWRGILDkhV3PLxBYLtNufxsLrEC2VUQtrH4lGTRp93N0tIY7DaqXKzdb2mj3DxWUMXyZ6Mgnsq0yg5lXnafdWTsK6M+5i2nijG106oLWhrs9p80BIosfzI1KG+eTx6FDh3RfZgisxIHAknsMQGA5J2Rs65qaGho1apThy+KEG1IIrPiAwLIWLHq51pXRx6xZY8KECXT5MtcYNhcQWPY+v/BzJ9dyTKYsx8qVK6WvKwgsOdhYYIUXa0+nrKJ0Glh6D/3zwKt0sf6CyIpSLbBq6m7S4q+O0V8f+lSIKq3mVTDybBEhEbeQ/mPQYpqRt5cuVWnFX4M1xTTsLbAqKiromWeeMezEYYS8YiCwEgcCS+5xAIHlnJCxrfkzrN7KXnXIOk9CYMUHBJa15BV3UjT6WDV76FmbNVYgsOx9flF1r6mXwFJRJ7e2tpYuXLhAjz/+uOW3v00ElpZlld1erD09JK74++J0enC9m/KPz6crTVVKlqljhpGfKq820Nt532nyKrOgXfKIrxYq2u7K6kq2BX/OUwfz6S8PLqZPi05QTV0zORE+0XCLaCdMGwwHAitxILDkHgsQWM6JZLc1X6+5M6zRy2H2mD59upgalSwQWPEBgWUNIK/M2R07ViCw7H1+sbrAUkWtTa4vNhFYnTOusoszKKuEI50e2pBNX5xZTjc8N5QlAnlF4XfON/LRr1fqaer/7qQ/3b9I1ITqWgJZJSKzxj7SanaJul0L6b8eWUp7f6igFk8rORm9b2a4UOipU6cMXWYIrMSBwJJ7PEBgOSeS3dY8rWD8+PGGL4fZY+jQoVKyJiCwnPmAYWeMemlp9eB7ZFm19ZIFAsve5xcILHtfXywusNKjTxcs5o6DdwqB9eCGLPrq7Ofkk9pVMJzARDmWV34/XalppP/++yZKEbWuOPOqoGOBdgtlXwVllfjad2FAWGmRIpYjn+594nM6+lM1+f1eLcjZ8Nslfsuk+gTIReLNkI4NgZU4EFhyjwkILOdEstuas1ZTU1MNXw4rxNatW5M+BiCwnPmAYWf27dtHffr0Mfz4tFrwtO2SkhJT1MWFwLL3+QUCy97XF4sLLC24q2B7kXYhsLSpg6O3Daft5ZvI7/dpmkkrfJU0nU+8fmrzeunHM9coe8zq9mylFPdC+m1Yp0F7dBzUlu32nEJ6Yuo6Kjt5WaxfDZ8pLkpGc+bMGTG1T9XJb9q0aXT9+nUyAxBYiQOBJfe4gMByTiS7rVesWKFkXCzF9J7SzR2+Jk2apGxdz5o1S3RsTAYILGc+YNiVa9euGdJp2i7B98fnz583ejNCYNn8/AKBZe/riy0EVqjWFX+fRv1L+9BLe16gEzXHlRYP1z7ZT01NHlr3zTlKF50Go00XzBd1oqwsrML//Lv+BTRp5td05peaMHkFwtm5c6f0AsH8efPmzRMnZbMAgZU4ThVYLS0tNHv2bBo5cqTUMLIWXHdAYJlLYKkUPtzVkLsb6g13v1W1rocPH05VVcnVDoXAcuYDhl1RuT87JebMmZO0GE8WCCx7n18gsOx9fbGdwMpddy/NLvsXXWz4RZ28av9YP9XeaKa8VYcp7dHlWpH2GOtdhbr3WSG0ZXK58+hPAxfR7MUHqKq6UeswGMxqQ+KV0voInKq+fv168vnMJQwhsBLHqQLLaUBgyY9kBBbXDczKylIyrhkzZlBrq/61IHft2qVsXfOLkz179iQ1PggsZz5g2BHuCqZ39hUfg8OGDaOZM2cKWc3HO09hLC8v79RhjOv7BUua8PeR/76yspIOHDggjumlS5eKl0m8r/Xq1Uv3LCwev5FAYNn7/KJCYJlxOZ16fbGwwArVv3IHvmd5VfDjPLrWXK3JFcVcrWmidwv30V+GfNqhK5/21Wq1rvJ6HPdfh35KRdtOUVOzdoMevEgCtUXdObvkxIkTZEYgsBIHAssZQGCZS2CplClGnVe4HiIXXFe1XJz5m8y1HgLLmQ8YdoTFj+zs+sjgz2dJtnnzZpH9qMeLSz6+eb/j2QMvv/yyLkJr1apVZCQQWPY+v0Bg2fv6YlGBFZRXqZrAKk6n+9fdQ4tPLiCPr0XCtLaeU4rqmzz0wtvb6Pb+BRHyimteaQXOrSux8jrIOFfmQkobvox2HCgnry8krSK/AvlF3VmAmaXeVTQgsBIHAssZqBBYZth/jVz+RAWWyikFffv2pZMnT5IRqK6DlezUSAgsZz5g2A2e8sY14VTtyyyN8vPzRY0to2loaKDVq1dTZmamsuXlcxafu4wCAsve5xcIrOh4PB4qKysTWZyy4uDBg7ofy5YQWMEi7e7i1LBpg9qfWV49smkAlV5YQ14fz6eWUaU97FvRXS/YadBHPp+XrtY20aAJX4RlLFldVOWRKyu/vbh8sMNgCndQzCqgB8avoV2HKsjr87UXxAdqi7rzlEHu1MJTEc0MBFbiQGA5Awgs8wgsnrKiqsGGUfWv9KiDxcXpDx8+bEuBhQxJ64be1zs+vvk4V7EsnGl/9uxZMhvV1dXK5LjRMgACyz7bMhoQWPbGEgIrqtAq5q930rhvnqSDV/YFOgyyXJGnVwLaqv1PLa1ttP/4Zcr571VdFGsPF1lWk1odx5uSyYXn8+jJqevo8E9V5AtKPCHy5HRzdBLxtFweM2aMKW9kogGBlTgQWM4AAss8Amvr1q3SxyKzW18y7N+/X9mycbAgSxQILIQZt3288H1ZTk6OkuWoqKggs8IZYRMnTlSyDfm8ZRQQWPYWOxBY9sY6Aqs0lHmldRq8k17bN5l+qg2vDRTMlJJlV0JT5G40emjlhpN031OrRLZSdIFln/jjgI9pyqxv6GzF9fZui6JgO8xVQvA+xBlV3dVO4PRxfkgwU5fBnoDAShwILGcAgWUOgcXF1bnIuuyxBGPt2rVkJKrrYI0fP14UhU4ECCyEGbe9GSQx3xNy3Smzw9OjVTS/WLNmjWHLBIFlb7EDgWVvLCGwskvTQ1+L0ih37b30wdF36VJjBfnC6l3J1SvB6XJ+qqv30IKVZdR72NKwLoPhX60vs1yZoeX5z8GLaf6KQ1RT1xx91cBhSe9MyFlXZi3U3h0QWIkDgeUMILDMIbC4GPLw4cOlj8Xo+ld6tQxPZhkhsBBm3PZm2I+Nnnps9Pnlww8/NGyZILDsLXYgsOyNNQQWF20vSqOsonQauPZemn9sDjW03hCfpWY6G2srFlh+8rR66fUPdtMdgxZ3lj5diivrCS1XZqEY9/97eAl9vuEnaroZvRW4Ht0dnVTUnbOuuFAmF9WzIhBYiQOB5QwgsMwhsLj1vOxxBGP06NFUV1dHRqOyDhbHihUrEhoXBBbCjNveDPsxP2BbJeueZZOdBBYXnV6+fLl4seykmDt3rvRsOjOKHQgse2NygRXsMphK7q96U07p3bT69DJRSF12vlUI7TN9fqIWTyuNeKmUXFnWlFLdRUpgGqQrM9Bp0J1H9zz5Ga3/9hy1iToeEFWqi7pPnjzZ1HUPYgECK3EgsJwBBJbxAotrU82ZM0f6OMxS/yoIr5fupqknG1OmTKGmpqa4xwWBhTDjtjfDfmyWc0cssMC2k8ByKk7pcgqBZW9MJLDCOgyytCoNz8BKo8c3P0A7KraKzKjg9L7kJEu0v+tvz7o6cbqaHppYaiNhFd5hMPhz7jSYR7e682jgc1/Sru/LycedBpNYqyA2mpubxbq2OhBYiQOB5QwgsIwXWCq7h3FwcXgzoHKaZDI37xBYCDNuezPsx1OnThX3g2aHn404c0f28kNg6Q8Elr2W06mYSGBFBBdrL0mjnNI+NHnXs3Tw8nfi74q8K2lF2iOnxPmouaWNNu0+RwOfXUO3ZgfrW1mto2C0CNW40iSWlnn1+5xCGjVtAx0+WRUh9aCxQM9AYCUOBJYzgMAyXmCpzEwyQ/0rvepgJbrvQWAhzLjt44UbNcheBs7GLy8vJ7PDU6THjRsnffkXLFhg9KI5Dggsey2nUzFYYHXMusoOz8AqTqUBpXfTjIOv0rm604FpgzJp763X/rW5pZVWb/qZ7ntqJbmywqWVHQRWqG5XCi9PVh79ceDH9PoHu+h8RZ2QglBWIF4gsBIHAssZQGAZL7BU1oZKpjufVab5hAd3cuSOjvEAgYUw47Y3y76ycuVKqS/mVcCdElW8BLDStcwuQGDZazmdiuEZWNxZMNhlsF1kFafRgLV307uHZtCV5iqRJRXSKzKmD2pZXJq00Wpp+fx+mrXoAKU+siwwtS6y26A9IiVTk1h/zv2Y5n56kK7WNon1ED6ZLXghNfflFJgBCKzEgcByBhBYxgoslkssmWSPIRg8rcZMD59lZWVK62ANHTqULl26FNeYILAQZtz28XLhwgUaNGiQ9OXo06cP7du3j8xet1X2cvN5is9XQF8gsOy1nE7FcIGVVZLRUV4FZNanJ/Opqa0xUPMqdHMoV62Eal499cpauq2/1okvMuMqJfMj+2RgZeVTrwcXU+EXR6ilpS0kq/zhGW4qOjsCOwKBlTgQWM4AAstYgcXT+3ian+wxmK3+lV51sDi4o2M8QGAhzLjt40WlDGeJVVRUZKqO1FynlY912fcpychwkDwQWPZaTqdinMD6eji5i9MDERJYD6/vT+sufEVt5G3PjookWbcSnC7n9frol1/r6Klpm0SRcxdnJ2UGRE/gq52C5VXG8M+oeNvP8FNAChBY5hJYiO73IyNQ8YDMWT/8xt4KsWzZMkO3r8opdWa8meXpfTzNT+XxFW/nNAgshBm3fSLPDoWFhcqXaceOHeLh2yja2trEcfHiiy8qXdbp06ebStg5BQgshEth8DrX4/xlnMDa9ihll3L2Vboo2N6vNIOe3fEk7bi0jbx+niaoRrFon+un1jYvHThWSY9PWUu/61dALpvUuXJF/FmbCpkvlvGhicX0zQHzF4uMRtf7A1SckUBgJQ4Elrqwu8ByesS6fZuammjKlCmOqX+lVx2sJ554gq5cuRLzeCCwEGbc9olw+PBhSk1NVb5snJH1+uuviwzPyspKIZVUZlpdu3ZN1LliOZ2ZmanL9tu0aZOyZQJdA4GFcCkM+wusrx+lrOKAvCq5kybvfo6OXP2B2nytEZ0BJRCWyMVfWF5t3/cLDZ7wVaDTYHh3vjzbxe/65dPz/9xKx09Vd1wntsA2C2JJILASBwJLXUBg2Tti3b6qj7F58+aZqv5VkGPHjil9yObaNfEcYxBYCDNu+0RQLcW7C65DxZ0AP/zwQyooKKDt27d3yHblboa8PsKDfxb+3/CUQG5qMX/+fJo4caKS2lYqJDiQBwQWwqUwbCmwgjd6wRpYPHWwX0kG/X3fZDp7/RT5OtRhkvO7Qn4jaLF8tGjNUcoc9bnoxBcs0p6SZaNi7Zkd5dUrs7ZTeeX16OvXfPfeXeCPqF1m4FBAOxBYiQOBpS4gsOwdsW5fleIkkVpQesHZFPyAqHLZ45F3EFgIM277RNmzZ4/SRglOCCt0XrQrEFgIl8KwucA62V7Eff6xOVRz82rEiSy8J16i+ELaKvAPrnn15gc76c+5iwKChzOuwsXVQlvUuQouB39/x6DF9ODza+jpaRvo6Vc30tOvraenX11Po19dL74fxV8D35szNtLTr26m59/aQq2tEd0nZewmICkgsBIHAktdQGDZO2LZvlxbhWusqBqDGW/Y9ayDxZkgdXV1MY0HAgthxm2fKPxw9uabbxq+/FYNPnewZAfGAIGFcCkMmwoszTicrvuJxn/7NC0/tTggISK7DMrKDPJpOVd+P12/cZMmvfMN3ZoVkjtB6cMF3I0WT2oin1zuQnJ1kHS8vAspRdTHMvfYQ3LxI/rLQ59SiyeasYLFMhIIrMSBwFIXEFj2jli2L3e34i5XqsYwadIkamxsJLOiOvuMpyjyVEWjx5KsxOBlGDlyJMKCMXXq1JglqmzOnDlj2PQ7KwfX9uKpjMA4ILAQLoVhU4GlTeO70nyZDl09SG2+Ns1TKUwj9fp89NP5a/Ts9M30h5yCgNQJCRK71r0SyymmEvLyFoTJK6PHlYDIyiygvwz5lDwt8qaYAjlAYCUOBJa6gMCyd5hp+wIAnAmLGBYyRp8PrRSLFy/G1EGDgcBCqAxbCiyNaCcuFSczH3l9fio7eZlGTlsvuvCFS52OUwetKHa6lz4dlydfy7ZqX/Y8y0WvIUvIIzKwwrL1cBE0HAisxIHAcobggMCy9/YFADgT7t5XVFSEelgxxvvvv6/Lgy3oHggshEth2FhgyaRzv0Kt3BX/s43WfXuWHny+SAgQzrqKnEqHsE70GsJTCJGBZTYgsBIHAssZggMCy97bFwDgXNra2mjJkiWQWD3Ee++9Jzo4AuOBwEK4FAYEVsJo0xTzV5VR72HL6JbMQJfBgMCyV6aVcwICy5xAYCUOBJYzBAcElr23LwDA2XAmVklJCfXq1cvwc6PZgsUedyxF5pV5gMBCuBQGBFYs+DsWa2c8Hi+9nbeXfp9TSLe4Q9MGXYHi7drPjBcyCAgsOwCBlTgQWM4QHBBY9t6+AADAMz9++OEHGjx4sOHnR7ME1wdbv369EHzAPEBgIVwKAwKrW0RvwbCvWqfBiqobNOW9HfSHAR+Lwt9GSxcEBJbdgcBKHAgsZwgOCCx7b18AAAhy7do1eueddxw/pXDcuHF08eJFozcHiAIEFsKlMCCwYpwq6CefkFcnz12jcdM3kyurc4F2LYIZWKiDZcWAwDInEFiJA4HlDMEBgWXv7QsAAJHZWMePH6cxY8YYfq7UO3JycsR0So/HY/RmAF0AgYVwKQwIrBjklSaw/LTzYAU9+fJ6Ia86F2qHsLJDQGCZk/Pnz9PChQulBX9eNCCwEFYVHBBY9t6+AAAQDZY427dvp2HDhhl+zlQdLK6WLVuGQu0WAAIL4VIYEFgxCSyiLzb9RPc9tTIgrzTZkZIZzLZC2CUgsJwNBBbCqoIDAsve2xcAAHrqVMjnrMmTJ9tuaiHLOZZ0KNJuHSCwEC6FAYEVhqaquNZVqBCg18edBg9Tr4eWdhAdKZnGyxYEBBaQCwQWwqqCAwLL3tsXAADiqZH12WefWTori7Ot8vLyqKKiQkyXBNYCAgvhUhgQWF3A9a5q61poxoJ99KecRe1dBZF1Ze+AwHI2dhRY1dXVtGjRIqlTMBHdT0U1Aggs+QGBBQCwMix++B6gtLSUXnrpJdGxz+jzalfRq1cvmjBhAq1YsYIuXbqEroIWxykCq7W1VdRjM/p+1GlRUlIi1r2DBZa/08me4+KvdfTq3J10W798uiWrQGRcpWQZL1gQEFhAHXYUWAAAAAAALIWqqqpox44dNHfuXHr88ccNmW7Iv5Ozw2bOnEmbN28WWVY8BRLYB6cILGBvTCiwukpH9VPZySoa/9ZWrd5Ve7dBZF45ISCwnE1ZWZnUNwT8eQAAAAAAZoRf2tfX11N5eTnt2bOHli5dSvPnz6eJEyfSyJEjacSIESI7Kp5MKv47/Hf5M/iz+DP5s8+cOUN1dXXIrnIAjY2NtHz5cqn31DybgDMKAdALkwss/t4nTuKbdp+jQeO/oFuztSmDHCmBDoOazDJesiAgsAAAAAAAAAAAAOAIgRWE3wL4qa3NR6s2/kR3P8GdBvPI5e6ceRWaQhj8d8YLFwQEFgAAAAAAAAAAACwrsPwx/1c3W9po0Zqj9Jchn4h6Vy7RYRDTBp0YEFgAAAAAAAAAAIBzMVEGllak3R+YMnjtejN9uPwH+tPARR1EBroNOjMgsAAAAAAAAAAAAOdiGoHFGVd+kZzlp7MXa+j193fS7/sXYkogQgQEFgAAAAAAAAAA4FxMJbC4+cX+o5X0xCuldFt257pWyL5ybkBgAQAAAAAAAAAAzsUwgcXTBMPrYbW1eWnb3gs06Lk1dGtWqNOgFpFZWCjW7rSAwAIAAAAAAAAAAJyLoRlYWs0rIk+bj4q/PkP3PPEZubIixRRnXQUzryLFFsIpAYEFAAAAAAAAAAA4F4MzsIiaW9po1caf6T8eWEyuzAJKycqj33boMogphAgILAAAAAAAAAAAwMnoI7D8osdgYMZgaOpgdW0D5a06TLf358yqfLolM49uydJElYu/xzRBRCAgsAAAAAAAAAAAAOfyG6Oyr346f40mz/qGbsvOF1lXoWmCkfWtkHWFgMACAAAAAAAAAACcjBKBpVW26vwzFlden5f2HfmVRk5dR7dlF9Bvsz4yXI4gzB8QWAAAAAAAAAAAgHNRn4EV5rK8Xh9t3/cLDRj7Jd3aL5BllVlALmRZIXoICCwAAAAAAAAAAMC56DaF0Of303eHy+nP9y8OSAkWWAURBdsRiOgBgQUAAAAAAAAAADgXpQIrWK69vtFDX207Q3/MLaQUISQ0aaUVakcgeg4ILAAAAAAAAAAAwLkoEFi+9u9YXv3y6w36V/4+uj1nUSDrKlrGFbKwEN0HBBYAAAAAAAAAAOBcfqMq74oLtv945hq98PbX9PucRZSSubAbeQWBheg+ILAAAAAAAAAAAADn8hvZ0kr8ye+n749fpkcnldIfcgrJlZVPrqxwIREo4C4CAgvRc0BgAQAAAAAAAAAAziVJgcXCiqWCP6CwfOQjL/1wvIr+c8inQlwZLT4Q9ggILAAAAAAAAAAAwLn8Jvl6VwF55fdTc0sbbfvuF7pj8Cd0S2ZX9a6iBUQXovuAwAIAAAAAAAAAAJyLhAwsjeqaJlqw4hD9cWBhWLF2TWCloNsgIsmAwAIAAAAAAAAAAJxL0gKLFdbFynqavmAv/XnQoi6yrpBhhUguILAAAAAAAAAAAADnoqALIQAAAAAAAAAAAAAA8oDAAgAAAAAAAAAAAACmBgILAAAAAAAAAAAAAJgaCCwAAAAAAAAAAAAAYGogsAAAAAAAAAAAAACAqYHAAgAAAAAAAAAAAACmBgILAAAAAAAAAAAAAJgaCCwAAAAAAAAAAAAAYGogsAAAAAAAAAAAAAAAmZn/D30Yjctb1+1aAAAAFHRFWHRBdXRob3IAUmlhTW9yZSBTb2Z0LhmF2sYAAAAUdEVYdERlc2NyaXB0aW9uADQ2Njc3NzMxmSUvoAAAABd0RVh0U29mdHdhcmUAbWFuZ29ib2FyZC5uZXRDd9CjAAAAI3RFWHRDcmVhdGlvbiBUaW1lADIvMjQvMjAyNSwgODoyMDowMSBBTfP+7pQAAAAASUVORK5CYII=" alt="케빈샘AI코딩학원" class="cover-logo" style="height:44px;">
+    <span>Guide · 2026</span>
+  </div>
+
+  <div class="cover-body">
+    <div class="cover-eyebrow">GNSM 임직원 전용 사전 안내서</div>
+    <h1 class="cover-title">
+      클로드 코드<br>
+      <span class="accent">시작 가이드</span>
+    </h1>
+    <p class="cover-sub">
+      AI 셰프를 여러분의 컴퓨터에 모셔오기 위한<br>
+      친절하고 상세한 사전 준비 안내서
+    </p>
+    <div class="cover-meta">
+      ⏱ 예상 소요 시간 · 약 20~30분
+    </div>
+  </div>
+
+  <div class="cover-footer">
+    <span>Kevin's AI Coding Lab</span>
+    <span>안산 · 선부 / 초지 캠퍼스</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 여는 말                                        -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Opening</span>
+    <span class="chapter-kind">· 여는 말 ·</span>
+  </div>
+  <h1 class="welcome-title">시작하기 전에</h1>
+  <p class="welcome-lead">이 안내서를 받으신 여러분께</p>
+
+  <div class="welcome-body">
+    <p>
+      안녕하세요, GNSM 임직원 여러분. <strong>케빈샘AI코딩학원</strong>입니다.
+      곧 여러분과 함께하게 될 <strong>AI 활용 실무 교육</strong>을 앞두고, 작은 사전 안내서를 드리려 해요.
+    </p>
+    <p>
+      이번 교육은 단순히 앉아서 듣는 수업이 아니에요. 여러분이 직접 컴퓨터 앞에 앉아, 본인의 업무를
+      AI와 함께 풀어보는 <strong>실습 중심</strong> 시간입니다. 그러려면 당연히 우리가 쓸
+      <span class="inline-code">Claude Code</span>라는 도구가 각자의 노트북에 미리 준비되어 있어야겠죠?
+    </p>
+    <p>
+      그래서 이 안내서를 만들었어요. 컴퓨터를 평소에 잘 다루시는 분도, 혹은 "나는 엑셀도 무서운데…"라는
+      분도, <strong>차근차근 따라오기만 하면 누구나 30분 안에 준비 완료</strong>할 수 있도록 설계했습니다.
+    </p>
+    <p>
+      중간에 어려운 부분이 나와도 걱정 마세요. 요리 선생님이 옆에서 설명해드리듯, 하나하나 짚어가며 안내할 거예요.
+      자, 편하게 따라와 주세요~
+    </p>
+  </div>
+
+  <div class="toc">
+    <div class="toc-title">목차 · Table of Contents</div>
+    <ol>
+      <li><span class="toc-part">주방 확인하기 — 내 컴퓨터 준비 상태 점검</span><span class="toc-meta">재료 준비</span></li>
+      <li><span class="toc-part">도마 설치하기 — VSCode</span><span class="toc-meta">재료 준비</span></li>
+      <li><span class="toc-part">작업대 만들기 — 교육용 폴더 준비</span><span class="toc-meta">재료 준비</span></li>
+      <li><span class="toc-part">AI 셰프 모셔오기 — Claude Code 확장 설치</span><span class="toc-meta">조리 시작</span></li>
+      <li><span class="toc-part">셰프와 인사하기 — 로그인</span><span class="toc-meta">조리 시작</span></li>
+      <li><span class="toc-part">첫 요리 만들기 — 채팅창으로 말 걸어보기</span><span class="toc-meta">실습 맛보기</span></li>
+      <li><span class="toc-part">터미널 열어보기 — 프로의 길 맛보기</span><span class="toc-meta">실습 맛보기</span></li>
+      <li><span class="toc-part">두 방식의 차이 한눈에 — GUI vs 터미널</span><span class="toc-meta">정리</span></li>
+      <li><span class="toc-part">교육 당일 준비물 체크리스트</span><span class="toc-meta">마지막 점검</span></li>
+      <li><span class="toc-part">부록 — 주방이 말을 안 들을 때 (트러블슈팅)</span><span class="toc-meta">도움말</span></li>
+    </ol>
+  </div>
+
+  <div class="page-footer">
+    <span>클로드 코드 시작 가이드</span>
+    <span>GNSM 임직원 전용 · 01</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 1장 · 주방 확인하기                             -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 01</span>
+    <span class="chapter-kind">· 재료 준비 ·</span>
+  </div>
+  <h1 class="chapter-title">주방 확인하기</h1>
+  <p class="chapter-sub">내 컴퓨터가 요리할 준비가 되어 있는지 살펴봅니다</p>
+
+  <div class="chef-intro">
+    자, 요리를 시작하기 전에 <strong>주방 점검</strong>부터 해볼까요~ 냄비, 가스불, 도마 — 없으면 요리가 안 되잖아요?
+    컴퓨터도 똑같아요. 우리가 쓸 AI 셰프가 잘 일할 수 있는 환경인지, 딱 세 가지만 확인하고 넘어가겠습니다.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>윈도우 10 또는 11인지 확인해주세요</h2>
+    <p>
+      키보드 왼쪽 아래쪽에 <strong>작은 창문 모양의 Windows 로고 키</strong>가 있어요. 그 키와
+      <span class="inline-code">R</span>을 동시에 누르면 <strong>"실행"</strong>이라는 작은 창이 뜹니다.
+      거기에 <span class="inline-code">winver</span>라고 입력하고 엔터를 치면 내 컴퓨터의 윈도우 버전이 나와요.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 140" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:460px">
+        <rect x="10" y="10" width="500" height="120" rx="6" fill="#ffffff" stroke="#d4d4d0" stroke-width="1.5"/>
+        <rect x="10" y="10" width="500" height="26" rx="6" fill="#e5e5e0"/>
+        <text x="24" y="28" font-family="Gowun Dodum" font-size="12" fill="#333">Windows 정보</text>
+        <text x="30" y="60" font-family="Gowun Batang" font-size="16" fill="#0a0a0a" font-weight="700">Windows 11</text>
+        <text x="30" y="80" font-family="Gowun Dodum" font-size="12" fill="#666">버전 23H2 (OS 빌드 22631.xxxx)</text>
+        <text x="30" y="102" font-family="Gowun Dodum" font-size="12" fill="#666">© Microsoft Corporation.</text>
+        <rect x="400" y="86" width="80" height="28" rx="3" fill="#1e40af"/>
+        <text x="440" y="104" font-family="sans-serif" font-size="12" fill="#ffffff" text-anchor="middle" font-weight="700">확인</text>
+      </svg>
+      <div class="illust-caption">그림 1-1. winver 실행 시 나타나는 화면 예시</div>
+    </div>
+    <div class="check-ok">
+      <strong>Windows 10</strong> 또는 <strong>Windows 11</strong>이라고 적혀 있으면 합격이에요.
+      혹시 그 이전 버전이라면 담당자에게 말씀해주세요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>인터넷이 잘 되는지 확인해주세요</h2>
+    <p>
+      AI 셰프는 우리 컴퓨터에 살긴 하지만, 요리 재료(데이터)를 인터넷에서 가져옵니다.
+      그래서 <strong>안정적인 인터넷 연결</strong>이 필수예요. 회사 와이파이도 좋고, 유선도 좋습니다.
+      유튜브 영상이 끊김 없이 재생되는 정도면 충분해요.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>회사 Max 계정 정보를 담당자에게 받아두세요</h2>
+    <p>
+      우리 GNSM에는 이미 <strong>Claude Max 계정</strong>이 준비되어 있어요. 이 계정으로 로그인해야
+      AI 셰프가 여러분을 알아보고 요리를 도와줍니다. 담당자에게
+      <strong>로그인 이메일과 비밀번호</strong>를 미리 받아두세요.
+    </p>
+    <div class="caution">
+      Claude 계정은 <strong>회사 공용</strong>이에요. 교육이 끝난 뒤에는 계정 공유나 사용 방법에 대해
+      담당자 안내를 따라주세요.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>01장 · 주방 확인하기</span>
+    <span>GNSM 임직원 전용 · 02</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 2장 · 도마 설치 - VSCode                        -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 02</span>
+    <span class="chapter-kind">· 재료 준비 ·</span>
+  </div>
+  <h1 class="chapter-title">도마 설치하기</h1>
+  <p class="chapter-sub">VSCode라는 이름의 멋진 도마를 준비합니다</p>
+
+  <div class="chef-intro">
+    요리할 때 제일 먼저 꺼내는 게 뭐죠? 네, <strong>도마</strong>죠. AI 요리에서 우리 도마 역할을 해주는 게 바로
+    <strong>VSCode(브이에스코드)</strong>라는 프로그램이에요. 마이크로소프트가 공짜로 나눠주는 엄청 유명한 도구입니다.
+    이게 있어야 그 위에 AI 셰프를 올려놓고 요리를 할 수 있어요.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>VSCode 다운로드 페이지로 이동합니다</h2>
+    <p>
+      인터넷 브라우저(크롬, 엣지 등)를 열고 아래 주소로 가주세요. 입력이 귀찮으시면
+      구글 검색창에 <span class="inline-code">VSCode 다운로드</span>라고 치셔도 같은 곳이 나와요.
+    </p>
+    <div class="code-block">
+<span class="comment"># 공식 다운로드 페이지</span>
+<span class="cmd">https://code.visualstudio.com/download</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>Windows용 파란 버튼을 눌러주세요</h2>
+    <p>
+      페이지에 들어가면 운영체제별 다운로드 버튼이 나옵니다. <strong>Windows</strong> 아래의
+      파란 버튼을 클릭하세요. 설치파일이 자동으로 다운로드됩니다.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:480px">
+        <rect x="10" y="10" width="500" height="160" rx="6" fill="#ffffff" stroke="#d4d4d0" stroke-width="1.5"/>
+        <text x="260" y="42" font-family="Gowun Batang" font-size="16" fill="#0a0a0a" font-weight="700" text-anchor="middle">Download Visual Studio Code</text>
+        <text x="260" y="60" font-family="Gowun Dodum" font-size="11" fill="#666" text-anchor="middle">Free and built on open source.</text>
+
+        <!-- Windows 버튼 (강조) -->
+        <g>
+          <rect x="50" y="80" width="130" height="70" rx="4" fill="#1e40af" stroke="#1e3a8a" stroke-width="2"/>
+          <text x="115" y="108" font-family="sans-serif" font-size="14" fill="#ffffff" text-anchor="middle" font-weight="700">Windows</text>
+          <text x="115" y="126" font-family="sans-serif" font-size="10" fill="#dbeafe" text-anchor="middle">⬇ x64 User Installer</text>
+          <text x="115" y="142" font-family="sans-serif" font-size="9" fill="#dbeafe" text-anchor="middle">Stable Build</text>
+        </g>
+
+        <!-- 다른 OS 버튼 -->
+        <rect x="200" y="80" width="130" height="70" rx="4" fill="#fafaf7" stroke="#cbd5e1"/>
+        <text x="265" y="112" font-family="sans-serif" font-size="13" fill="#888" text-anchor="middle">macOS</text>
+        <rect x="350" y="80" width="130" height="70" rx="4" fill="#fafaf7" stroke="#cbd5e1"/>
+        <text x="415" y="112" font-family="sans-serif" font-size="13" fill="#888" text-anchor="middle">Linux</text>
+
+        <!-- 화살표 -->
+        <path d="M 115 165 L 115 155" stroke="#b45309" stroke-width="2" marker-end="url(#arr2)"/>
+        <defs>
+          <marker id="arr2" markerWidth="8" markerHeight="8" refX="4" refY="7" orient="auto">
+            <polygon points="0 0, 8 0, 4 7" fill="#b45309"/>
+          </marker>
+        </defs>
+      </svg>
+      <div class="illust-caption">그림 2-1. Windows용 다운로드 버튼 (가장 왼쪽 파란 버튼)</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>다운로드한 파일을 실행하고 설치합니다</h2>
+    <p>
+      다운로드한 파일 이름은 보통 <span class="inline-code">VSCodeUserSetup-x64-xxx.exe</span>처럼 생겼어요.
+      더블클릭해서 실행합니다. 설치 마법사가 뜨면 <strong>거의 대부분 "다음(Next)"</strong>만 눌러도 괜찮아요.
+    </p>
+    <p>
+      중간에 <strong>"추가 작업 선택"</strong> 단계가 나오는데, 여기서는 아래 항목들에 체크가 되어 있는지
+      확인해주세요. 대부분 기본 체크 상태입니다.
+    </p>
+    <ul style="font-size:13.5px; color:var(--ink-soft); line-height:1.9; padding-left:20px;">
+      <li>✓ 바탕 화면에 바로가기 만들기 (선택 사항)</li>
+      <li>✓ PATH에 추가 <em>(중요 — 꼭 체크되어 있어야 해요)</em></li>
+      <li>✓ 파일 관련 아이콘 표시</li>
+    </ul>
+    <div class="caution">
+      <strong>"PATH에 추가"</strong>는 반드시 체크되어 있어야 해요. 안 되어 있으면 나중에 터미널에서
+      VSCode를 못 찾습니다. 보통 기본값으로 체크되어 있으니, 확인만 한 번 해주세요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <h2>설치가 끝나면 VSCode를 한 번 실행해보세요</h2>
+    <p>
+      설치 완료 후 바탕화면이나 시작메뉴에서 <strong>Visual Studio Code</strong> 아이콘을 찾아 실행합니다.
+      처음엔 영어로 화면이 뜰 수 있는데, 당황하지 마세요. 일단 "잘 열리나?" 확인만 하고 바로 다음 장으로 넘어갑니다.
+    </p>
+    <div class="check-ok">
+      VSCode 창이 열리고, 왼쪽에 <strong>세로 막대(사이드바)</strong>가 보이면 도마 설치 끝!
+      다음은 작업대를 만들어볼 차례예요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <h2>(선택) 한국어로 바꾸고 싶으시다면</h2>
+    <p>
+      영어가 부담스러우시면 한국어로 바꿀 수 있어요. VSCode가 열린 상태에서
+      <span class="inline-code">Ctrl + Shift + P</span>를 누르고, 나타난 창에
+      <span class="inline-code">Configure Display Language</span>를 입력한 뒤 엔터.
+      한국어(<span class="inline-code">ko</span>)를 선택하면 자동 설치 후 재시작 안내가 뜹니다.
+    </p>
+    <div class="caution">
+      한글화는 필수가 아니에요. <strong>영어 그대로 써도 교육에 아무 지장 없어요.</strong>
+      오히려 메뉴 용어는 영어로 익혀두는 게 검색할 때 편할 수 있습니다. 취향껏 선택하세요.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>02장 · 도마 설치하기</span>
+    <span>GNSM 임직원 전용 · 03</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 3장 · 요리 작업대 만들기 (새 챕터)                -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 03</span>
+    <span class="chapter-kind">· 재료 준비 ·</span>
+  </div>
+  <h1 class="chapter-title">작업대 만들기</h1>
+  <p class="chapter-sub">교육 전용 폴더 하나만 딱 만들고 VSCode에 보여줍니다</p>
+
+  <div class="chef-intro">
+    요리할 때 재료를 아무 데나 늘어놓으면 정신없죠? 바로 꺼낼 수 있게 <strong>전용 작업대</strong>에 모아두잖아요.
+    AI 셰프도 똑같아요. "여기가 네 작업대야~"라고 <strong>폴더 하나</strong>를 정해서 보여줘야
+    파일을 찾고, 저장하고, 정리하기가 깔끔해집니다. 1분이면 끝나요.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>C드라이브 루트에 새 폴더를 하나 만들어주세요</h2>
+    <p>
+      <strong>내 PC</strong>를 열고 <strong>로컬 디스크 (C:)</strong>를 더블클릭해 들어갑니다.
+      C드라이브의 <strong>가장 바깥쪽(루트)</strong>에서 빈 공간을 <strong>마우스 오른쪽 클릭</strong> →
+      <span class="inline-code">새로 만들기</span> → <span class="inline-code">폴더</span>를 선택합니다.
+      폴더 이름은 아래처럼 <strong>영문 소문자</strong>로 지어주세요.
+    </p>
+    <div class="code-block">
+<span class="comment"># 이렇게 이름 지어주세요 (영문 소문자, 띄어쓰기 없이)</span>
+<span class="cmd">gnsm</span>
+    </div>
+    <p>
+      완성된 폴더의 경로는 <span class="inline-code">C:\gnsm</span>이 됩니다.
+      터미널이 이 경로를 가장 잘 인식하고, 교육 당일 명령어도 간결해져요.
+    </p>
+    <div class="caution">
+      <strong>왜 C드라이브 루트에 영문 소문자로?</strong><br>
+      ① 바탕화면이나 문서 폴더는 경로가 길고 한글·공백이 섞여 있어 터미널이 가끔 헷갈려해요.<br>
+      ② 영문 소문자는 개발 도구의 표준 관례라 AI 셰프가 가장 편하게 인식합니다.<br>
+      ③ <span class="inline-code">C:\gnsm</span>은 짧고 명료해서 타이핑·기억하기도 쉬워요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>VSCode로 이 폴더를 열어주세요</h2>
+    <p>
+      VSCode를 실행하고, 위쪽 메뉴에서 <span class="inline-code">파일(File)</span> →
+      <span class="inline-code">폴더 열기(Open Folder)</span>를 클릭합니다.
+      왼쪽에서 <strong>내 PC → 로컬 디스크 (C:) → gnsm</strong> 순서로 찾아 들어가
+      <span class="inline-code">폴더 선택</span>을 누르세요.
+    </p>
+    <p>
+      단축키가 편하시면 <span class="inline-code">Ctrl + K</span>를 누르고 바로 <span class="inline-code">Ctrl + O</span>를
+      연이어 눌러도 같은 창이 뜹니다.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>"이 폴더의 작성자를 신뢰합니까?" 창이 뜨면</h2>
+    <p>
+      VSCode가 처음 폴더를 열 때 안전을 위해 한 번 물어봐요. 본인이 방금 만든 폴더니까 안심하고
+      <strong>"예, 작성자를 신뢰합니다(Yes, I trust the authors)"</strong>를 선택하세요.
+    </p>
+    <div class="check-ok">
+      VSCode 왼쪽 사이드바 맨 위에 <strong>"GNSM"</strong>(폴더명이 대문자로 표시됨)이라고 적혀 있으면 작업대 완성!
+      지금은 폴더 안이 비어 있는 게 정상이에요. 교육 당일에 여기에 파일을 넣을 겁니다.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <h2>(교육 준비) 본인 업무 샘플 파일을 미리 넣어두세요</h2>
+    <p>
+      8장에 자세히 나오지만, 교육 당일 써볼 <strong>본인 업무 샘플 파일 1~2개</strong>를
+      지금 이 폴더에 복사해 넣어두시면 당일 시간이 절약됩니다.
+    </p>
+    <p>
+      예를 들어 이런 파일들이에요 — 제품설명서 한글파일, 간단한 거래처 리스트 엑셀, 시공 도면 이미지,
+      평소 만들던 PPT 한 장 등. <strong>민감한 개인정보가 든 파일은 피해주시고</strong>,
+      A4 한두 장 분량의 일반 업무 자료면 충분합니다.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>03장 · 작업대 만들기</span>
+    <span>GNSM 임직원 전용 · 04</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 4장 · AI 셰프 모셔오기 (기존 3장)                 -->
+<!-- ============================================ -->
+<div class="page">
+
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 04</span>
+    <span class="chapter-kind">· 조리 시작 ·</span>
+  </div>
+  <h1 class="chapter-title">AI 셰프 모셔오기</h1>
+  <p class="chapter-sub">Claude Code 확장을 VSCode에 설치합니다</p>
+
+  <div class="chef-intro">
+    자, 그럼 시작해볼까요~ 지난 장까지 우리는 도마(VSCode)와 작업대(폴더)를 준비했어요.
+    이제 작업대 위에서 함께 요리해줄 <strong>AI 셰프</strong>를 모셔올 차례입니다.
+    무려 공짜입니다. 버튼 하나로 모셔올 수 있으니, 천천히 따라오기만 하면 돼요.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>VSCode 왼쪽의 네모 네 개 버튼을 찾아주세요</h2>
+    <p>
+      VSCode를 켜면 왼쪽에 세로로 길쭉한 막대가 보여요. 거기에 <strong>네모 네 개가 겹쳐진 모양</strong>의 아이콘이 있습니다.
+      이게 바로 <em>확장(Extensions)</em>을 관리하는 곳이에요. 도마 위에 얹을 도구들을 고르는 선반이라고 생각하면 됩니다.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 240" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:480px">
+        <rect x="10" y="10" width="500" height="220" rx="6" fill="#f5f5f2" stroke="#d4d4d0" stroke-width="1.5"/>
+        <rect x="10" y="10" width="500" height="24" rx="6" fill="#e5e5e0"/>
+        <circle cx="26" cy="22" r="4" fill="#ef4444"/>
+        <circle cx="40" cy="22" r="4" fill="#f59e0b"/>
+        <circle cx="54" cy="22" r="4" fill="#22c55e"/>
+        <rect x="10" y="34" width="52" height="196" fill="#2c2c2c"/>
+        <rect x="28" y="50" width="16" height="16" fill="none" stroke="#888" stroke-width="1.5"/>
+        <circle cx="36" cy="90" r="8" fill="none" stroke="#888" stroke-width="1.5"/>
+        <g transform="translate(28, 122)">
+          <rect x="0" y="0" width="7" height="7" fill="#1e40af"/>
+          <rect x="9" y="0" width="7" height="7" fill="#1e40af"/>
+          <rect x="0" y="9" width="7" height="7" fill="#1e40af"/>
+          <rect x="9" y="9" width="7" height="7" fill="#1e40af" opacity="0.4"/>
+        </g>
+        <circle cx="36" cy="130" r="18" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="3,3"/>
+        <path d="M 58 130 Q 120 130, 160 140" fill="none" stroke="#b45309" stroke-width="1.5" marker-end="url(#arr3)"/>
+        <defs>
+          <marker id="arr3" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="#b45309"/>
+          </marker>
+        </defs>
+        <text x="170" y="132" font-family="Gowun Dodum" font-size="13" fill="#b45309" font-weight="700">여기 이 버튼입니다!</text>
+        <text x="170" y="150" font-family="Gowun Dodum" font-size="11" fill="#666">네모 네 개가 모여있는 아이콘</text>
+        <rect x="62" y="40" width="440" height="186" fill="#ffffff"/>
+        <line x1="80" y1="60" x2="300" y2="60" stroke="#e5e5e5" stroke-width="1"/>
+        <line x1="80" y1="74" x2="260" y2="74" stroke="#e5e5e5" stroke-width="1"/>
+        <line x1="80" y1="88" x2="320" y2="88" stroke="#e5e5e5" stroke-width="1"/>
+      </svg>
+      <div class="illust-caption">그림 4-1. VSCode 왼쪽 사이드바의 확장(Extensions) 아이콘 위치</div>
+    </div>
+    <p>
+      단축키를 쓰고 싶으시다면 <span class="inline-code">Ctrl + Shift + X</span>를 눌러도 똑같이 열려요.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>검색창에 "Claude Code"라고 써주세요</h2>
+    <p>
+      아이콘을 클릭하면 위쪽에 <strong>검색창</strong>이 나타나요. 거기에 아래처럼 입력합니다.
+    </p>
+    <div class="code-block">
+<span class="comment"># 검색창에 이렇게 입력하세요</span>
+<span class="cmd">Claude Code</span>
+    </div>
+    <p>
+      입력하자마자 여러 결과가 쭉 뜰 거예요. 이 중에서 우리가 찾는 건 딱 하나, <strong>Anthropic이 만든 공식 확장</strong>입니다.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 260" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:480px">
+        <rect x="10" y="10" width="500" height="240" rx="6" fill="#ffffff" stroke="#d4d4d0" stroke-width="1.5"/>
+        <rect x="30" y="30" width="460" height="30" rx="3" fill="#f5f5f2" stroke="#d4d4d0"/>
+        <text x="44" y="50" font-family="JetBrains Mono" font-size="12" fill="#1e40af">Claude Code</text>
+        <text x="478" y="50" font-family="sans-serif" font-size="14" fill="#666" text-anchor="end">🔍</text>
+        <rect x="30" y="78" width="460" height="66" rx="4" fill="#eff6ff" stroke="#1e40af" stroke-width="2"/>
+        <rect x="44" y="92" width="38" height="38" rx="4" fill="#0a0a0a"/>
+        <text x="63" y="116" font-family="serif" font-size="20" fill="#ffffff" text-anchor="middle" font-weight="700">✱</text>
+        <text x="94" y="100" font-family="Gowun Batang" font-size="14" font-weight="700" fill="#0a0a0a">Claude Code</text>
+        <circle cx="172" cy="96" r="7" fill="#1e40af"/>
+        <text x="172" y="100" font-family="sans-serif" font-size="10" fill="#ffffff" text-anchor="middle" font-weight="700">✓</text>
+        <text x="185" y="100" font-family="Gowun Dodum" font-size="11" fill="#1e40af" font-weight="700">공식</text>
+        <text x="94" y="118" font-family="Gowun Dodum" font-size="11" fill="#666">Anthropic · Claude의 AI 코딩 도우미</text>
+        <text x="94" y="134" font-family="Gowun Dodum" font-size="10" fill="#888">⬇ 2M+ · ⭐ 4.8</text>
+        <rect x="400" y="102" width="70" height="26" rx="3" fill="#1e40af"/>
+        <text x="435" y="119" font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Install</text>
+        <rect x="30" y="156" width="460" height="40" rx="4" fill="#fafaf7" stroke="#e5e5e0"/>
+        <rect x="44" y="168" width="22" height="22" rx="3" fill="#cbd5e1"/>
+        <text x="76" y="184" font-family="Gowun Batang" font-size="12" fill="#888">Claude Code Assistant (Unofficial)</text>
+        <text x="76" y="192" font-family="Gowun Dodum" font-size="10" fill="#aaa">codeflow-studio · 비공식 확장</text>
+        <rect x="30" y="204" width="460" height="40" rx="4" fill="#fafaf7" stroke="#e5e5e0"/>
+        <rect x="44" y="216" width="22" height="22" rx="3" fill="#cbd5e1"/>
+        <text x="76" y="232" font-family="Gowun Batang" font-size="12" fill="#888">Claude Code Extension (Third-party)</text>
+        <text x="76" y="240" font-family="Gowun Dodum" font-size="10" fill="#aaa">dliedke · 개인 제작</text>
+        <text x="505" y="115" font-family="Gowun Dodum" font-size="11" fill="#b45309" font-weight="700" text-anchor="end">← 이것!</text>
+      </svg>
+      <div class="illust-caption">그림 4-2. 맨 위의 파란 테두리 + 'Anthropic' 제작이 진짜 공식 확장입니다</div>
+    </div>
+    <div class="caution">
+      진짜 셰프 구분하는 법 — 만든 사람이 <strong>Anthropic</strong>으로 되어 있고, 설치 횟수가 <strong>수백만 회</strong>인 것만 공식입니다.
+      "Unofficial", "개인 제작" 같은 글자가 보이면 다른 분이에요. 모셔오지 마세요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>파란 "Install" 버튼을 눌러주세요</h2>
+    <p>
+      공식 확장을 찾으셨다면, 오른쪽 파란 버튼을 클릭합니다. 클릭하는 순간 VSCode가 알아서
+      다운로드하고 설치까지 전부 처리해줘요. 보통 <strong>10초에서 30초</strong> 정도면 끝납니다.
+    </p>
+    <div class="check-ok">
+      VSCode 편집기 오른쪽 위에 <strong>반짝이는 별(✱) 모양 아이콘</strong>이 새로 생겼다면,
+      우리 AI 셰프가 무사히 입주하신 겁니다. 다음 장에서 인사를 나눠볼 거예요.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>04장 · AI 셰프 모셔오기</span>
+    <span>GNSM 임직원 전용 · 05</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 5장 · 로그인                                    -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 05</span>
+    <span class="chapter-kind">· 조리 시작 ·</span>
+  </div>
+  <h1 class="chapter-title">셰프와 인사하기</h1>
+  <p class="chapter-sub">GNSM의 Max 계정으로 로그인합니다</p>
+
+  <div class="chef-intro">
+    AI 셰프가 입주는 하셨는데, 아직 우리가 누군지 모르세요. 회사에서 발급받은 <strong>출입증(Max 계정)</strong>을
+    보여드려야 비로소 "아, 이분이 오늘의 주인이구나~" 하고 요리를 시작해주십니다. 이제 정식으로 인사해볼까요?
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>VSCode 오른쪽 위의 ✱ (별) 아이콘을 눌러주세요</h2>
+    <p>
+      지난 장에서 확장을 설치하면 VSCode 편집기 오른쪽 위에 <strong>반짝이는 별 모양 아이콘</strong>이 생겼죠?
+      그걸 클릭합니다. 그러면 오른쪽에 Claude Code 채팅 패널이 열려요.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 180" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:480px">
+        <rect x="10" y="10" width="500" height="160" rx="6" fill="#f5f5f2" stroke="#d4d4d0" stroke-width="1.5"/>
+        <rect x="10" y="10" width="500" height="24" rx="6" fill="#e5e5e0"/>
+        <rect x="10" y="34" width="52" height="136" fill="#2c2c2c"/>
+        <rect x="62" y="34" width="280" height="136" fill="#ffffff"/>
+        <line x1="80" y1="60" x2="300" y2="60" stroke="#e5e5e5" stroke-width="1"/>
+        <line x1="80" y1="74" x2="260" y2="74" stroke="#e5e5e5" stroke-width="1"/>
+        <!-- Spark 아이콘 (강조) -->
+        <g transform="translate(310, 44)">
+          <circle cx="12" cy="12" r="14" fill="none" stroke="#b45309" stroke-width="2" stroke-dasharray="3,3"/>
+          <text x="12" y="18" font-family="serif" font-size="18" fill="#1e40af" text-anchor="middle" font-weight="700">✱</text>
+        </g>
+        <!-- 우측 패널 -->
+        <rect x="342" y="34" width="160" height="136" fill="#fafaf7" stroke="#e5e5e0"/>
+        <text x="422" y="68" font-family="Gowun Batang" font-size="13" fill="#0a0a0a" text-anchor="middle" font-weight="700">Claude Code</text>
+        <rect x="360" y="88" width="124" height="30" rx="3" fill="#1e40af"/>
+        <text x="422" y="107" font-family="sans-serif" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">Sign in</text>
+        <text x="422" y="138" font-family="Gowun Dodum" font-size="10" fill="#666" text-anchor="middle">Please sign in to continue</text>
+        <!-- 지시선 -->
+        <path d="M 340 56 L 400 56" stroke="#b45309" stroke-width="1.5" marker-end="url(#arr4)"/>
+        <defs>
+          <marker id="arr4" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+            <polygon points="0 0, 8 4, 0 8" fill="#b45309"/>
+          </marker>
+        </defs>
+        <text x="280" y="48" font-family="Gowun Dodum" font-size="11" fill="#b45309" font-weight="700">이 별!</text>
+      </svg>
+      <div class="illust-caption">그림 5-1. Spark(별) 아이콘 클릭 → 오른쪽에 Claude 패널이 열립니다</div>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>"Sign in" 버튼을 클릭하면 브라우저가 열립니다</h2>
+    <p>
+      로그인 버튼을 누르면 VSCode가 자동으로 인터넷 브라우저를 띄워요. Anthropic 로그인 페이지가 나타납니다.
+      여기서 담당자에게 받은 <strong>GNSM Max 계정 이메일과 비밀번호</strong>를 입력하세요.
+    </p>
+    <div class="caution">
+      만약 브라우저에 이미 다른 Claude 계정(개인 계정 등)으로 로그인되어 있다면,
+      <strong>먼저 로그아웃</strong>하고 회사 Max 계정으로 다시 로그인해주세요.
+      잘못된 계정으로 들어가면 교육 때 서로 꼬일 수 있어요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>"권한 허용" 페이지에서 승인해주세요</h2>
+    <p>
+      로그인 후에는 <strong>"VSCode에서 내 Claude 계정을 쓸 수 있게 허용할까요?"</strong>라는 페이지가 나와요.
+      <span class="inline-code">Authorize</span> 또는 <span class="inline-code">승인</span> 버튼을 눌러주시면 됩니다.
+    </p>
+    <p>
+      승인이 끝나면 브라우저에 "이제 VSCode로 돌아가세요" 같은 안내가 뜨고, 자동으로 VSCode 창이 앞으로 나와요.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <h2>로그인 완료 화면을 확인합니다</h2>
+    <p>
+      VSCode의 Claude 패널이 이제는 <strong>채팅창 모양</strong>으로 바뀌어 있을 거예요.
+      아래쪽에 "무엇을 도와드릴까요?" 같은 입력 칸이 보이면 로그인 성공입니다.
+    </p>
+    <div class="check-ok">
+      패널이 채팅창 모양으로 바뀌고, 아래쪽에 <strong>입력 칸</strong>이 보이면 인사 완료!
+      이제 우리 AI 셰프가 여러분을 알아봅니다.
+    </div>
+    <div class="caution">
+      <strong>한 번 로그인하면 계속 유지돼요.</strong> VSCode를 껐다 켜도 다시 로그인할 필요 없습니다.
+      교육 당일엔 VSCode만 열면 바로 시작할 수 있어요. 로그아웃은 일부러 하지 않으시면 안 풀립니다.
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>05장 · 셰프와 인사하기</span>
+    <span>GNSM 임직원 전용 · 06</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 6장 · 첫 요리 (GUI)                             -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 06</span>
+    <span class="chapter-kind">· 실습 맛보기 ·</span>
+  </div>
+  <h1 class="chapter-title">첫 요리 만들기</h1>
+  <p class="chapter-sub">채팅창으로 AI 셰프에게 말을 걸어봅니다</p>
+
+  <div class="chef-intro">
+    자, 드디어 셰프와 처음으로 대화를 나눠볼 시간이에요. 어렵지 않아요~ 우리가 카톡 보내듯이
+    <strong>한글로 자연스럽게</strong> 쓰시면 됩니다. 영어 안 쓰셔도 돼요. "밥 해줘", "뭐 만들어줄까요"
+    이렇게 편하게 말 걸어도 전부 알아들어요.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>아래 입력 칸에 인사를 한번 해볼까요?</h2>
+    <p>
+      오른쪽 Claude 패널 아래쪽 입력 칸을 클릭하고, 아래 예시처럼 써보세요.
+      다 쓰면 <span class="inline-code">Enter</span>를 누르면 전송됩니다.
+    </p>
+    <div class="code-block">
+<span class="comment"># 입력 예시</span>
+<span class="cmd">안녕하세요! 오늘 처음 써봐요. 간단하게 자기소개 해주세요.</span>
+    </div>
+    <p>
+      엔터를 치는 순간 AI가 몇 초 동안 <strong>생각하는 표시</strong>를 보여주다가, 곧 대답을 써 내려갑니다.
+      마치 상대가 실시간으로 메시지를 입력하는 느낌이에요.
+    </p>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>이번엔 업무용 요청을 한번 해볼게요</h2>
+    <p>
+      인사만 하면 심심하니까, GNSM 업무에 가까운 요청을 몇 개 해보겠습니다. 아래 중 하나를
+      복사해서 입력 칸에 붙여넣고 엔터를 쳐보세요.
+    </p>
+    <div class="code-block">
+<span class="comment"># 예시 1 — 해외 박람회 안내 이메일</span>
+<span class="cmd">미국 NFPA 박람회에 초대하는 거래처용 영문 이메일을</span>
+<span class="cmd">격식 있게 3문단으로 작성해주세요. 회사명은 GNSM입니다.</span>
+
+<span class="comment"># 예시 2 — 제품 설명 한 줄 요약</span>
+<span class="cmd">"메탈히터 기반 SEHT 동파방지 시스템"을 영업사원이</span>
+<span class="cmd">처음 듣는 고객에게 30초 안에 설명할 수 있도록 다듬어주세요.</span>
+
+<span class="comment"># 예시 3 — 정부지원사업용 강점 정리</span>
+<span class="cmd">우리 회사의 경쟁력 세 가지를 R&D 과제 제안서에 들어갈</span>
+<span class="cmd">불릿 포인트 형태로 정리해주세요.</span>
+<span class="cmd">- 원천특허 기반 기술력</span>
+<span class="cmd">- 삼성, LG 납품 실적</span>
+<span class="cmd">- UL, FM, CE 등 국제 인증 다수</span>
+    </div>
+    <div class="check-ok">
+      몇 초 안에 깔끔한 답변이 나온다면, 우리 셰프가 제대로 요리하고 있다는 증거예요.
+      답이 마음에 안 들면 <strong>"좀 더 공손하게 바꿔주세요"</strong>, <strong>"더 짧게"</strong>,
+      <strong>"표 형식으로"</strong> 같이 계속 요청해도 됩니다. 카톡으로 수정 요청하듯이 편하게요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>재료(파일)를 함께 던져주고 싶으면 @ 버튼</h2>
+    <p>
+      단순히 말로만 요청하는 걸 넘어서, <strong>파일</strong>을 같이 보여주고 싶을 때가 있죠.
+      예를 들어 "이 엑셀 내용 요약해줘" 같은 경우요. 이럴 땐 입력 칸에
+      <span class="inline-code">@</span>를 치면 작업대(3장에서 만든 <span class="inline-code">C:\gnsm</span> 폴더) 안의 파일 목록이 뜹니다.
+    </p>
+    <p>
+      <strong>교육 당일에 자세히 해볼 거니까, 오늘은 이런 게 있구나~ 정도만 알고 넘어가셔도 돼요.</strong>
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>06장 · 첫 요리 만들기</span>
+    <span>GNSM 임직원 전용 · 07</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 7장 · 터미널 열어보기                            -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 07</span>
+    <span class="chapter-kind">· 실습 맛보기 ·</span>
+  </div>
+  <h1 class="chapter-title">터미널 열어보기</h1>
+  <p class="chapter-sub">프로 셰프의 작업대 — 터미널에서 AI 팀을 깨워봅니다</p>
+
+  <div class="chef-intro">
+    지난 장에서는 <strong>채팅창</strong>으로 셰프와 이야기를 나눴어요. 그런데 진짜 프로 셰프들이 일하는 작업대가
+    따로 있거든요? 그게 바로 <strong>터미널(Terminal)</strong>입니다. 검은 바탕에 하얀 글씨가 흐르는 그 화면,
+    영화에서 많이 보셨죠? 무서워 보여도 막상 열어보면 별거 없어요. 오늘은 딱 <em>한 번만</em> 열어봅니다.
+  </div>
+
+  <div class="step">
+    <div class="step-num">1</div>
+    <h2>VSCode 메뉴에서 터미널을 열어주세요</h2>
+    <p>
+      VSCode 위쪽 메뉴 중에서 <span class="inline-code">Terminal</span> 또는 <span class="inline-code">터미널</span>을 클릭하고,
+      그 안의 <span class="inline-code">New Terminal</span>(새 터미널)을 선택합니다.
+    </p>
+    <p>
+      더 빠른 단축키도 있어요 — <span class="inline-code">Ctrl + `</span> (키보드 숫자 1번 왼쪽 물결표 있는 키).
+      몇 번 쓰다 보면 이 단축키가 더 편하실 거예요.
+    </p>
+    <div class="illust">
+      <svg viewBox="0 0 520 200" xmlns="http://www.w3.org/2000/svg" width="100%" style="max-width:480px">
+        <rect x="10" y="10" width="500" height="180" rx="6" fill="#f5f5f2" stroke="#d4d4d0" stroke-width="1.5"/>
+        <rect x="10" y="10" width="500" height="24" rx="6" fill="#e5e5e0"/>
+        <!-- 상단 VSCode 편집 영역 -->
+        <rect x="10" y="34" width="500" height="86" fill="#ffffff"/>
+        <text x="260" y="82" font-family="Gowun Dodum" font-size="11" fill="#aaa" text-anchor="middle">편집기 영역 (파일이 열리는 곳)</text>
+        <!-- 터미널 영역 (하단) -->
+        <rect x="10" y="120" width="500" height="70" fill="#0a0a0a"/>
+        <text x="26" y="140" font-family="JetBrains Mono" font-size="11" fill="#888">PS C:\Users\user&gt;</text>
+        <rect x="148" y="130" width="8" height="14" fill="#60a5fa"/>
+        <!-- 라벨 -->
+        <rect x="400" y="124" width="100" height="20" rx="3" fill="#b45309"/>
+        <text x="450" y="138" font-family="Gowun Dodum" font-size="11" fill="#ffffff" text-anchor="middle" font-weight="700">← 여기가 터미널</text>
+        <text x="260" y="176" font-family="Gowun Dodum" font-size="10" fill="#888" text-anchor="middle">검은 바탕에 흰 글씨 — 이게 터미널입니다</text>
+      </svg>
+      <div class="illust-caption">그림 7-1. VSCode 하단에 열리는 터미널 영역</div>
+    </div>
+    <div class="caution">
+      <strong>줄 맨 앞에 "PS"가 보이나요?</strong> 이건 PowerShell이라는 기본 쉘이에요. 우리가 원하는 상태입니다.
+      혹시 "PS" 없이 그냥 <span class="inline-code">C:\Users\...&gt;</span>만 보이면 CMD 쉘인데,
+      터미널 창 오른쪽 위의 <strong>∨(아래 화살표)</strong> → <span class="inline-code">PowerShell 선택</span>으로
+      바꿀 수 있어요. 이 과정이 헷갈리시면 교육 당일 현장에서 같이 맞추면 됩니다.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">2</div>
+    <h2>아래 명령어를 복사해서 붙여넣어 주세요</h2>
+    <p>
+      검은 터미널에 커서가 깜빡이고 있을 거예요. 거기에 <strong>아래 명령어</strong>를 그대로 붙여넣고 엔터를 누르세요.
+    </p>
+    <div class="code-block">
+<span class="prompt">PS C:\Users\user&gt;</span> <span class="cmd">claude --dangerously-skip-permissions</span>
+    </div>
+    <p>
+      띄어쓰기와 대시(<span class="inline-code">--</span>) 개수 딱 맞춰서 그대로 입력해주세요.
+      <strong>대시는 두 개</strong>입니다. 한 개 아니에요.
+    </p>
+    <div class="caution">
+      <strong>터미널 복사·붙여넣기가 이상하다면?</strong><br>
+      터미널은 일반 한글 프로그램과 조금 달라요. 아래 순서대로 시도해보세요:<br>
+      ① 코드 박스의 명령어를 마우스로 드래그해 선택 → <span class="inline-code">Ctrl + C</span>로 복사<br>
+      ② 터미널 검은 창 안쪽을 한 번 클릭 (커서가 그 안으로 들어가야 붙여넣기가 먹혀요)<br>
+      ③ <span class="inline-code">Ctrl + V</span>를 먼저 시도 → 안 되면 <span class="inline-code">Ctrl + Shift + V</span> → 그래도 안 되면 <strong>마우스 오른쪽 클릭</strong><br>
+      대부분 ①~③ 중 하나는 반드시 동작합니다. 안 될 땐 직접 타이핑하셔도 돼요.
+    </div>
+
+    <div class="danger">
+      <strong>이 명령은 뭔가요?</strong><br>
+      평소엔 AI 셰프가 파일을 수정하거나 명령을 실행하기 전에 <em>"이거 해도 될까요?"</em> 매번 물어봐요.
+      안전을 위한 좋은 습관이죠. 하지만 <strong>교육 당일엔 AI 팀이 수십 번씩 협업</strong>하기 때문에,
+      매번 허락하느라 흐름이 끊겨요. 그래서 <strong>"오늘은 일일이 묻지 말고 알아서 진행해요"</strong>라고
+      말해주는 게 이 옵션입니다.<br><br>
+      이름이 <span class="inline-code">dangerously</span>(위험하게)인 이유는, <strong>교육 끝난 뒤에 진짜 중요한 회사 파일을
+      다룰 때는 쓰지 말아야</strong> 하기 때문이에요. 교육 시간에만 쓰는 <strong>실습용 모드</strong>라고 기억해주세요.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">3</div>
+    <h2>경고 메시지가 나오면 "Yes"로 답해주세요</h2>
+    <p>
+      위 명령을 실행하면 AI 셰프가 한 번 경고해줍니다 — <em>"정말 모든 확인 없이 진행할까요?"</em>
+      정말 괜찮으니 <span class="inline-code">Yes</span>(또는 <span class="inline-code">y</span>)로 답하고 엔터.
+      교육용으로 쓰는 거니까 안심하세요.
+    </p>
+    <div class="code-block">
+<span class="output">⚠ WARNING: You are running with --dangerously-skip-permissions</span>
+<span class="output">  This skips all permission prompts.</span>
+<span class="output">  Are you sure you want to continue? (y/n):</span> <span class="cmd">y</span>
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">4</div>
+    <h2>Claude 작업대가 열렸습니다</h2>
+    <p>
+      성공하면 터미널 화면이 <strong>화려하게 바뀌면서</strong> Claude Code의 작업대가 펼쳐져요.
+      아래쪽에 "무엇을 해드릴까요?" 같은 입력창이 보이면 성공입니다. 여기가 교육 당일
+      <strong>AI 팀 협업</strong>을 직접 체험할 무대예요.
+    </p>
+    <div class="code-block">
+<span class="output">╭──────────────────────────────────────────────╮</span>
+<span class="output">│  ✱ Welcome to Claude Code!</span>
+<span class="output">│</span>
+<span class="output">│  /help 입력하면 사용법 안내가 나와요.</span>
+<span class="output">│  나가실 땐 /exit 를 입력해주세요.</span>
+<span class="output">╰──────────────────────────────────────────────╯</span>
+
+<span class="prompt">&gt;</span> <span class="cmd">_</span>
+    </div>
+    <div class="check-ok">
+      이 상자 모양의 환영 메시지가 보이면 모든 준비가 끝났습니다.
+      <strong>오늘 할 일은 여기까지!</strong> 교육 당일에 다시 이 화면부터 출발합니다.
+    </div>
+  </div>
+
+  <div class="step">
+    <div class="step-num">5</div>
+    <h2>종료하는 법 — 꼭 기억해두세요</h2>
+    <p>
+      확인을 마치셨으면 깔끔하게 빠져나가는 법도 익혀두세요. <strong>세 가지 방법</strong>이 있는데,
+      가장 추천드리는 건 첫 번째예요.
+    </p>
+    <div class="code-block">
+<span class="comment"># 방법 1 · 가장 깔끔 (권장)</span>
+<span class="prompt">&gt;</span> <span class="cmd">/exit</span>
+
+<span class="comment"># 방법 2 · 단축키</span>
+<span class="warn">Ctrl + C</span> 를 <span class="warn">두 번</span> 연속 누르기
+
+<span class="comment"># 방법 3 · 최후의 수단</span>
+터미널 창 오른쪽 위의 <span class="warn">휴지통 아이콘</span> 클릭
+    </div>
+    <p>
+      종료하면 다시 <span class="inline-code">PS C:\Users\user&gt;</span> 같은 원래 프롬프트로 돌아와요.
+      그게 정상이에요. 완전히 닫으려면 그 상태에서 VSCode를 그냥 끄시면 됩니다.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>07장 · 터미널 열어보기</span>
+    <span>GNSM 임직원 전용 · 08</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 8장 · 두 방식 비교                              -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 08</span>
+    <span class="chapter-kind">· 정리 ·</span>
+  </div>
+  <h1 class="chapter-title">두 방식의 차이 한눈에</h1>
+  <p class="chapter-sub">채팅창 vs 터미널 — 언제 무엇을 쓸까요?</p>
+
+  <div class="chef-intro">
+    같은 AI 셰프인데, 우리는 두 가지 방식으로 만나봤어요. <strong>채팅창(6장)</strong>과 <strong>터미널(7장)</strong>.
+    둘이 어떻게 다른지, 각자 언제 쓰면 좋은지 간단히 정리해드릴게요. 교육 당일엔 두 방식을 번갈아 써볼 겁니다.
+  </div>
+
+  <table class="compare-table">
+    <thead>
+      <tr>
+        <th style="width:25%">비교 항목</th>
+        <th style="width:37.5%">💬 채팅창 방식<br><span style="font-weight:400; font-size:11px; color:#666;">(6장에서 해본 것)</span></th>
+        <th style="width:37.5%">⚡ 터미널 방식<br><span style="font-weight:400; font-size:11px; color:#666;">(7장에서 해본 것)</span></th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>느낌</td>
+        <td>카톡 대화처럼 편안해요<br>초보자에게 추천</td>
+        <td>프로 요리사의 작업대처럼 박력 있어요<br>익숙해지면 훨씬 빨라요</td>
+      </tr>
+      <tr>
+        <td>쓰기 좋은 일</td>
+        <td>짧은 질문, 이메일 초안,<br>간단한 요약, 문서 다듬기</td>
+        <td>여러 파일 동시 처리,<br>복잡한 자동화, <strong>AI 팀 협업</strong></td>
+      </tr>
+      <tr>
+        <td>AI 팀 협업</td>
+        <td>기본 수준 가능</td>
+        <td>✓ <strong>진짜 실력 발휘 — 여러 AI가 동시에 움직여요</strong></td>
+      </tr>
+      <tr>
+        <td>교육 당일 비중</td>
+        <td>도입부에 가볍게 활용</td>
+        <td>핵심 시연 대부분이 여기서 진행됩니다</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="caution">
+    <strong>결론:</strong> 평소 업무에는 <strong>채팅창</strong>이 훨씬 편해요.
+    하지만 랜딩페이지에서 보셨던 <strong>"AI 한 대 vs AI 팀"</strong> 개념 — 여러 AI가 역할 나눠 협업하는 장면은
+    <strong>터미널에서 훨씬 극적으로</strong> 펼쳐집니다. 그래서 교육 당일엔 터미널 쪽에 무게가 실려요.
+    걱정 마세요, 케빈샘이 옆에서 매 단계 설명하며 진행합니다.
+  </div>
+
+  <div class="page-footer">
+    <span>08장 · 두 방식의 차이</span>
+    <span>GNSM 임직원 전용 · 09</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 9장 · 당일 준비물                               -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Chapter 09</span>
+    <span class="chapter-kind">· 마지막 점검 ·</span>
+  </div>
+  <h1 class="chapter-title">교육 당일 준비물</h1>
+  <p class="chapter-sub">당일 아침, 이 체크리스트만 한번 훑어주세요</p>
+
+  <div class="chef-intro">
+    설치는 다 끝났고, 터미널도 한 번 열어봤고… 이제 교육 당일만 기다리시면 돼요.
+    아침에 집에서 나오시기 전, 아래 체크리스트만 한 번만 확인해주시면 완벽합니다.
+  </div>
+
+  <h3 style="font-family:'Gowun Batang',serif; font-size:16px; margin:24px 0 10px; color:var(--data-blue);">
+    📌 꼭 챙겨오실 것
+  </h3>
+  <ul class="checklist">
+    <li><strong>본인 노트북</strong> — 이 가이드로 설치를 진행하신 바로 그 노트북</li>
+    <li><strong>노트북 충전기</strong> — 2시간 교육이라 배터리만으로는 아슬아슬해요</li>
+    <li><strong>회사 Max 계정 로그인 상태 유지</strong> — 교육 당일 다시 로그인 안 해도 되도록 로그아웃 금지</li>
+    <li><strong>회사 와이파이 비밀번호</strong> 또는 테더링 가능한 휴대폰</li>
+  </ul>
+
+  <h3 style="font-family:'Gowun Batang',serif; font-size:16px; margin:28px 0 10px; color:var(--data-blue);">
+    💼 가져오시면 훨씬 유익한 것
+  </h3>
+  <ul class="checklist">
+    <li><strong>본인 업무 샘플 파일 1~2개</strong> (3장에서 만든 <span class="inline-code">C:\gnsm</span> 폴더에 미리 넣어두기)<br>
+      <span style="font-size:12px; color:var(--ink-mute);">예시: 제품설명서 한두 장 · 거래처 연락처 리스트 엑셀 · 시공 도면 이미지 한 장 · PPT 슬라이드 1~2장</span></li>
+    <li><strong>평소 가장 귀찮았던 업무 한 가지를 떠올려 오기</strong><br>
+      <span style="font-size:12px; color:var(--ink-mute);">사전 설문에서 답하셨던 고충 중 하나를 교육 때 직접 AI와 풀어보실 거예요</span></li>
+    <li><strong>실습 욕심</strong> — "오늘 이것만큼은 해결해가겠다" 하는 마음 한 스푼</li>
+  </ul>
+
+  <div class="caution">
+    <strong>샘플 파일 고르는 기준</strong> — A4 한두 장 분량의 <strong>일반 업무 자료</strong>면 충분해요.
+    주의하실 점은 아래 세 가지:<br>
+    ① <strong>개인정보·민감정보 제외</strong> — 주민번호, 연봉, 계약 금액 등이 적힌 문서는 피해주세요<br>
+    ② <strong>대외비 문서 제외</strong> — 보안 등급이 있는 설계 원본 대신, 공개 자료나 예시용으로 쓰셔도 됩니다<br>
+    ③ <strong>너무 방대하지 않게</strong> — 100페이지 넘는 PDF보다는 대표 페이지 2~3장이 실습에 좋아요<br>
+    본인 업무 파일을 가져오시면 <strong>그 자리에서 "내 일이 AI로 해결되는 순간"</strong>을 직접 체험하실 수 있어요.
+  </div>
+
+  <h3 style="font-family:'Gowun Batang',serif; font-size:16px; margin:28px 0 10px; color:var(--data-blue);">
+    🌟 GNSM 임직원 특별 혜택
+  </h3>
+  <div style="padding:18px 22px; background:#eff6ff; border:1px solid #bfdbfe; border-radius:6px; margin-top:10px;">
+    <p style="font-size:14px; line-height:1.8; color:var(--ink-soft); margin:0 0 10px;">
+      단체 교육 프로그램의 기본 제공은 <strong>2명</strong>이지만,
+      <strong style="color:var(--data-blue);">GNSM에는 특별히 4명까지</strong> 학원 방문
+      <strong>1:1 업무특화 수업</strong>을 제공합니다.
+    </p>
+    <p style="font-size:13px; line-height:1.75; color:var(--ink-soft); margin:0;">
+      단체교육에서 본 내용을 <strong>본인 실제 업무에 밀착 적용</strong>해보는 시간이에요.
+      전담 멘토 선생님이 수강자 한 분 한 분에게 집중합니다. 일정은 각자 편의에 맞춰 조율되고,
+      교육 당일에 대상자 선정과 자세한 안내가 있을 예정입니다.
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>09장 · 교육 당일 준비물</span>
+    <span>GNSM 임직원 전용 · 10</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 부록 · 트러블슈팅                               -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="chapter-mark">
+    <span class="chapter-number">Appendix</span>
+    <span class="chapter-kind">· 도움말 ·</span>
+  </div>
+  <h1 class="chapter-title">주방이 말을 안 들을 때</h1>
+  <p class="chapter-sub">자주 겪는 문제 5가지와 해결법</p>
+
+  <div class="chef-intro">
+    요리하다 보면 가끔 가스불이 안 켜질 때가 있잖아요~ 이 장은 그런 순간을 위한 <strong>긴급 처방전</strong>이에요.
+    혼자 해결하기 어려우면 페이지 맨 아래 긴급 연락처로 바로 카톡 주세요. 부끄러워하실 필요 없어요.
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">VSCode에서 ✱(별) 아이콘이 안 보여요</div>
+    <div class="faq-a"><div class="faq-a-body">
+      1) VSCode에서 <strong>파일을 하나라도 열어야</strong> 별 아이콘이 나타납니다.
+      왼쪽 탐색기에서 아무 폴더나 열어보세요.<br>
+      2) 그래도 안 보이면 <span class="inline-code">Ctrl + Shift + P</span>를 누르고
+      <span class="inline-code">Developer: Reload Window</span>를 검색해 실행하면 화면이 새로고침됩니다.
+    </div></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">"Sign in" 버튼을 눌러도 브라우저가 안 열려요</div>
+    <div class="faq-a"><div class="faq-a-body">
+      브라우저가 완전히 닫혀 있거나, 회사 보안 프로그램이 막는 경우예요.
+      크롬이나 엣지를 먼저 한 번 실행해두고, 다시 Sign in을 눌러보세요.
+      그래도 안 되면 로그인 화면에 <strong>별도 URL</strong>이 표시되는데, 그 URL을 복사해 브라우저 주소창에 직접 붙여넣으셔도 됩니다.
+    </div></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">로그인했는데 계속 "Not logged in"이라고 나와요</div>
+    <div class="faq-a"><div class="faq-a-body">
+      1) Claude 패널 안에서 <span class="inline-code">/login</span>을 직접 입력해보세요.<br>
+      2) 여전히 안 되면 VSCode를 완전히 종료(X 버튼)하고 다시 실행하세요.<br>
+      3) 계속 문제면 담당자나 케빈샘 카톡에 문의해주세요.
+    </div></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">터미널에서 <span class="inline-code">claude</span> 명령이 안 먹혀요 (not recognized)</div>
+    <div class="faq-a"><div class="faq-a-body">
+      VSCode 확장 설치 직후엔 종종 발생해요. 아래 순서대로 해보세요:<br>
+      1) 터미널을 닫았다가 다시 열기 (휴지통 아이콘 클릭)<br>
+      2) 그래도 안 되면 <strong>VSCode 자체를 재시작</strong>하세요. 완전히 껐다가 다시 켜면 대부분 해결됩니다.<br>
+      3) 그래도 안 되면 케빈샘 카톡으로 화면 스크린샷과 함께 문의해주세요.
+    </div></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">한글이 ▯▯▯로 깨져서 나와요</div>
+    <div class="faq-a"><div class="faq-a-body">
+      터미널의 폰트 설정 때문이에요. VSCode 설정(<span class="inline-code">Ctrl + ,</span>)에서
+      <span class="inline-code">terminal font</span>로 검색 후, 글꼴을 <strong>"Consolas, 맑은 고딕"</strong>으로 변경하면
+      대부분 해결됩니다. 교육 당일 현장에서도 도와드려요.
+    </div></div>
+  </div>
+
+  <div class="faq-item">
+    <div class="faq-q">어젯밤 노트북이 업데이트되고 나서 VSCode가 이상해요</div>
+    <div class="faq-a"><div class="faq-a-body">
+      Windows 업데이트 후에는 간혹 프로그램 설정이 초기화될 수 있어요. 아래 순서로 확인하세요:<br>
+      1) VSCode를 <strong>관리자 권한</strong>으로 실행 (바로가기 우클릭 → "관리자 권한으로 실행")<br>
+      2) 그래도 안 되면 VSCode에서 <span class="inline-code">Ctrl + Shift + X</span> → Claude Code 확장이 여전히 설치되어 있는지 확인<br>
+      3) 로그인이 풀려 있다면 4장(셰프와 인사하기)을 참고해 다시 로그인<br>
+      4) 시간이 촉박하다면 <strong>교육 시작 30분 전에 교육장에 먼저 도착</strong>해 케빈샘과 함께 점검하시면 됩니다.
+    </div></div>
+  </div>
+
+  <div style="margin-top:36px; padding:20px 24px; background:#fff1f2; border:1px solid #fecdd3; border-radius:6px;">
+    <h4 style="font-family:'Gowun Batang',serif; font-size:14px; color:var(--danger); margin:0 0 10px; letter-spacing:0.05em;">
+      🚨 그래도 해결이 안 될 때 · 긴급 연락
+    </h4>
+    <p style="font-size:13.5px; color:var(--ink-soft); margin:0 0 12px; line-height:1.7;">
+      5분 이상 붙잡고 있어도 해결이 안 되면 혼자 끙끙대지 마시고 바로 연락주세요.
+      화면 스크린샷 한 장만 보내주시면 빠르게 도와드립니다.
+    </p>
+    <div style="padding:12px 16px; background:#fffbeb; border-left:3px solid #f59e0b; font-size:13px;">
+      <strong style="font-family:'Gowun Batang',serif;">📱 케빈샘AI코딩 카카오톡 채널</strong><br>
+      <a href="http://pf.kakao.com/_xgnxoUj/chat" style="color:var(--data-blue); font-family:'JetBrains Mono',monospace; font-size:12px;">pf.kakao.com/_xgnxoUj/chat</a><br>
+      <span style="font-size:11.5px; color:var(--ink-mute);">카카오톡에서 "케빈샘AI코딩" 검색 → 채팅 → "GNSM 교육 준비 문의"라고 시작해주세요</span>
+    </div>
+  </div>
+
+  <div class="page-footer">
+    <span>부록 · 트러블슈팅</span>
+    <span>GNSM 임직원 전용 · 11</span>
+  </div>
+</div>
+
+
+<!-- ============================================ -->
+<!-- 닫는 말                                        -->
+<!-- ============================================ -->
+<div class="page">
+  <div class="closing-hero">
+    <div style="margin-bottom:32px;">
+      <img src="data:image/png;base64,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" alt="케빈샘AI코딩학원" style="height:56px; opacity:0.9;">
+    </div>
+
+    <h2 class="closing-title">
+      준비가 끝나셨습니다<br>
+      <span class="accent">교육장에서 뵙겠습니다</span>
+    </h2>
+
+    <p class="closing-sub">
+      도마를 닦고, 셰프를 모셔오고, 인사까지 나누셨어요.<br>
+      이 안내서를 끝까지 따라오신 것만으로도 이미 <strong>절반은 배우신 것</strong>입니다.<br><br>
+      교육 당일엔 여러분의 <strong>진짜 업무</strong>를 AI 팀이 함께 풀어주는 장면을<br>
+      직접 눈으로 보시게 될 거예요. 설렘 한 스푼, 호기심 한 스푼 준비해오세요.
+    </p>
+
+    <div class="contact-card">
+      <h4>✉ 교육 관련 문의 · Kevin's AI Coding Lab</h4>
+      <div class="contact-row">
+        <span class="label">카카오톡</span>
+        <span class="value">@케빈샘AI코딩</span>
+      </div>
+      <div class="contact-row">
+        <span class="label">강사</span>
+        <span class="value" style="font-family:'Gowun Batang',serif;">케빈샘 (이관희)</span>
+      </div>
+      <div class="contact-row">
+        <span class="label">캠퍼스</span>
+        <span class="value" style="font-family:'Gowun Batang',serif;">안산 선부 · 초지</span>
+      </div>
+    </div>
+
+    <p style="margin-top:48px; font-size:12px; color:var(--ink-mute); letter-spacing:0.1em; font-family:'Gowun Batang', serif;">
+      — 끝까지 함께해주셔서 감사합니다 —
+    </p>
+  </div>
+
+  <div class="page-footer">
+    <span>클로드 코드 시작 가이드 · Closing</span>
+    <span>GNSM 임직원 전용 · 12</span>
+  </div>
+</div>
+
+</body>
+</html>
